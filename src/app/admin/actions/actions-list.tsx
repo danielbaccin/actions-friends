@@ -24,18 +24,49 @@ const statusLabels = {
 };
 
 export default function ActionsList({ initialActions }: { initialActions: ActionItem[] }) {
+  const [actions, setActions] = useState(initialActions);
   const [filter, setFilter] = useState("all");
+  const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const filtered = useMemo(
-    () => filter === "all" ? initialActions : initialActions.filter((item) => item.status === filter),
-    [filter, initialActions],
+    () => filter === "all" ? actions : actions.filter((item) => item.status === filter),
+    [filter, actions],
   );
+
+  async function publishAction(action: ActionItem) {
+    const confirmed = window.confirm(
+      `Publicar "${action.name}"? A página ficará acessível publicamente para quem tiver o link.`,
+    );
+    if (!confirmed) return;
+
+    setPublishingId(action.id);
+    setErrors((current) => ({ ...current, [action.id]: "" }));
+    try {
+      const response = await fetch(`/api/admin/actions/${action.id}/publish`, {
+        method: "POST",
+        credentials: "same-origin",
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setErrors((current) => ({ ...current, [action.id]: result.error || "Não foi possível publicar a ação." }));
+        return;
+      }
+      setActions((current) => current.map((item) =>
+        item.id === action.id ? { ...item, status: "active" } : item,
+      ));
+    } catch {
+      setErrors((current) => ({ ...current, [action.id]: "Não foi possível conectar ao servidor." }));
+    } finally {
+      setPublishingId(null);
+    }
+  }
 
   return (
     <>
       <div className="actions-toolbar">
         <div>
           <h2>Suas ações</h2>
-          <p>{initialActions.length} {initialActions.length === 1 ? "ação cadastrada" : "ações cadastradas"}</p>
+          <p>{actions.length} {actions.length === 1 ? "ação cadastrada" : "ações cadastradas"}</p>
         </div>
         <select aria-label="Filtrar ações" value={filter} onChange={(event) => setFilter(event.target.value)}>
           <option value="all">Todas as situações</option>
@@ -49,11 +80,11 @@ export default function ActionsList({ initialActions }: { initialActions: Action
       {filtered.length === 0 ? (
         <div className="empty-state">
           <div className="empty-icon">AF</div>
-          <h2>{initialActions.length === 0 ? "Sua primeira ação começa aqui" : "Nenhuma ação encontrada"}</h2>
-          <p>{initialActions.length === 0
+          <h2>{actions.length === 0 ? "Sua primeira ação começa aqui" : "Nenhuma ação encontrada"}</h2>
+          <p>{actions.length === 0
             ? "Cadastre uma ação para configurar o prêmio, os números e as informações de pagamento."
             : "Não há ações com essa situação."}</p>
-          {initialActions.length === 0 && <a className="primary-link-button" href="/admin/actions/new">Criar primeira ação</a>}
+          {actions.length === 0 && <a className="primary-link-button" href="/admin/actions/new">Criar primeira ação</a>}
         </div>
       ) : (
         <div className="actions-grid">
@@ -69,9 +100,20 @@ export default function ActionsList({ initialActions }: { initialActions: Action
                 <span>{action.numberCount} números gerados</span>
                 <strong>{Number(action.unitPrice).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} / número</strong>
               </div>
+              {errors[action.id] && <p className="form-error" role="alert">{errors[action.id]}</p>}
               <div className="action-card-footer">
                 <span>/{action.slug}</span>
                 <div className="action-card-links">
+                  {action.status === "draft" && (
+                    <button
+                      className="primary-link-button"
+                      type="button"
+                      onClick={() => publishAction(action)}
+                      disabled={publishingId === action.id}
+                    >
+                      {publishingId === action.id ? "Publicando..." : "Publicar ação"}
+                    </button>
+                  )}
                   {(action.status === "active" || action.status === "closed") && <a href={`/a/${action.slug}`} target="_blank" rel="noreferrer">Página pública ↗</a>}
                   <a href={`/admin/sales?actionId=${action.id}`}>Gerenciar vendas →</a>
                 </div>
