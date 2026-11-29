@@ -58,7 +58,7 @@ export const sales = pgTable("sales", {
   status: varchar("status", { length: 20 }).$type<"pending" | "confirmed" | "cancelled">().notNull().default("confirmed"),
   paymentReference: text("payment_reference"),
   notes: text("notes"),
-  confirmedAt: timestamp("confirmed_at", { withTimezone: true, mode: "date" }),
+  confirmedAt: timestamp("confirmed_at", { withTimezone: true, mode: "date" }).defaultNow(),
   cancelledAt: timestamp("cancelled_at", { withTimezone: true, mode: "date" }),
   cancellationReason: text("cancellation_reason"),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
