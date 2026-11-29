@@ -9,7 +9,7 @@ type ActionInfo = {
 };
 type SaleItem = {
   id: string; quantity: number; totalAmount: string; status: string;
-  createdAt: string; participantName: string; participantPhone: string; numbers: number[];
+  createdAt: string; participantName: string; participantPhone: string | null; numbers: number[];
 };
 type PublishedResult = {
   winningNumber: number; winnerName: string; drawDate: string;
@@ -154,7 +154,7 @@ export default function SalesWorkspace({
           <div className="sales-history-heading"><div><h2>Vendas da ação</h2><p>Registros mais recentes primeiro</p></div></div>
           {sales.length === 0 ? <div className="empty-state sales-empty"><h2>Nenhuma venda ainda</h2><p>As vendas registradas aparecerão aqui.</p></div> :
             <div className="sales-table-wrap"><table className="sales-table"><thead><tr><th>Participante</th><th>Números</th><th>Valor</th></tr></thead><tbody>
-              {sales.map((sale) => <tr key={sale.id}><td><strong>{sale.participantName}</strong><span>{sale.participantPhone}</span></td><td>{sale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}</td><td>{Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td></tr>)}
+              {sales.map((sale) => <tr key={sale.id}><td><strong>{sale.participantName}</strong><span>{sale.participantPhone || "Telefone não informado (migração histórica)"}</span></td><td>{sale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}</td><td>{Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td></tr>)}
             </tbody></table></div>}
         </section>
       </div>
