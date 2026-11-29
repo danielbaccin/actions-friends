@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, count, eq, sql } from "drizzle-orm";
+import { count, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { actionNumbers, actions, auditLogs, sales } from "@/db/schema";
 import { getCurrentAdmin } from "@/modules/auth/auth.service";
@@ -88,12 +88,15 @@ export async function PUT(request: Request, context: RouteContext) {
         return { error: "Em ações ativas, a faixa de números e o valor por número não podem ser alterados.", status: 409 };
       }
 
-      if (isDraft && rangeChanged) {
+      if (isDraft && (rangeChanged || priceChanged)) {
         const [{ totalSales }] = await tx.select({ totalSales: count() })
           .from(sales).where(eq(sales.actionId, actionId));
         if (totalSales > 0) {
-          return { error: "Não é possível alterar a faixa porque já existem vendas vinculadas à ação.", status: 409 };
+          return { error: "Não é possível alterar faixa ou preço porque já existem vendas vinculadas à ação.", status: 409 };
         }
+      }
+
+      if (isDraft && rangeChanged) {
         await tx.delete(actionNumbers).where(eq(actionNumbers.actionId, actionId));
         await tx.execute(sql`
           INSERT INTO action_numbers (action_id, number)
