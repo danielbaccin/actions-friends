@@ -11,7 +11,8 @@
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
     "db:apply:admin": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f db/migrations/0002_admin_auth.sql",
-    "admin:create-owner": "tsx scripts/create-owner.ts"
+    "admin:create-owner": "tsx scripts/create-owner.ts",
+    "admin:reset-password": "tsx scripts/reset-admin-password.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.7",
