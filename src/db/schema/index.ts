@@ -9,6 +9,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
   varchar,
   numeric,
@@ -41,11 +42,14 @@ export const actions = pgTable("actions", {
 export const participants = pgTable("participants", {
   id: uuid("id").defaultRandom().primaryKey(),
   name: varchar("name", { length: 160 }).notNull(),
-  phone: varchar("phone", { length: 30 }).notNull(),
-  phoneNormalized: varchar("phone_normalized", { length: 20 }).notNull().unique(),
+  phone: varchar("phone", { length: 30 }),
+  phoneNormalized: varchar("phone_normalized", { length: 20 }),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
-});
+}, (table) => [
+  uniqueIndex("participants_phone_normalized_unique").on(table.phoneNormalized)
+    .where(sql`${table.phoneNormalized} IS NOT NULL`),
+]);
 
 export const sales = pgTable("sales", {
   id: uuid("id").defaultRandom().primaryKey(),
