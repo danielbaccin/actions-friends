@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
-import { desc } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { actions } from "@/db/schema";
 import { getCurrentAdmin } from "@/modules/auth/auth.service";
@@ -93,7 +93,7 @@ export async function POST(request: Request) {
       slug = `${baseSlug}-${suffix}`;
       const [existing] = await db.select({ id: actions.id })
         .from(actions)
-        .where((await import("drizzle-orm")).eq(actions.slug, slug))
+        .where(eq(actions.slug, slug))
         .limit(1);
       if (!existing) break;
       if (attempt === 4) throw new Error("Unable to generate a unique action URL");
