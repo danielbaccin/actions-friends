@@ -36,6 +36,7 @@ export default async function AdminDashboardPage() {
         <p className="sidebar-label">MENU PRINCIPAL</p>
         <a className="nav-link nav-link-active" href="/admin">Visão geral</a>
         <a className="nav-link" href="/admin/actions">Ações</a>
+        {admin.role === "owner" && <a className="nav-link" href="/admin/team">Equipe</a>}
         <a className="nav-link nav-link-disabled" href="#vendas" aria-disabled="true">Vendas <span>Em breve</span></a>
         <div className="sidebar-bottom">
           <div className="profile-avatar">{admin.name.slice(0, 1).toUpperCase()}</div>
