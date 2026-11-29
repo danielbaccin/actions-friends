@@ -52,7 +52,7 @@ export default async function AdminActionsPage() {
           </div>
           <a className="primary-link-button" href="/admin/actions/new">+ Nova ação</a>
         </header>
-        <ActionsList initialActions={actions.map((action) => ({
+        <ActionsList isOwner={admin.role === "owner"} initialActions={actions.map((action) => ({
           ...action,
           createdAt: action.createdAt.toISOString(),
           drawDate: action.drawDate?.toISOString() ?? null,
