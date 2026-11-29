@@ -1,4 +1,6 @@
-import "dotenv/config";
+import { config } from "dotenv";
+config({ path: ".env.local" });
+config();
 import argon2 from "argon2";
 import { eq } from "drizzle-orm";
 import { db, pool } from "../src/db/client";
