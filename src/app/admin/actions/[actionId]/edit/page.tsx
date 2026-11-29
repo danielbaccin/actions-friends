@@ -18,6 +18,7 @@ export default async function EditActionPage({ params }: Props) {
   const { actionId } = await params;
   const [action] = await db.select().from(actions).where(eq(actions.id, actionId)).limit(1);
   if (!action) notFound();
+  if (action.status !== "draft" && action.status !== "active") redirect("/admin/actions");
 
   return (
     <main className="admin-shell">
