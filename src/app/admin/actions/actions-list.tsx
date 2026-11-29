@@ -71,7 +71,7 @@ export default function ActionsList({ initialActions }: { initialActions: Action
               </div>
               <div className="action-card-footer">
                 <span>/{action.slug}</span>
-                <a href={`/api/actions/${action.slug}`} target="_blank" rel="noreferrer">Ver dados públicos ↗</a>
+                <a href={`/admin/sales?actionId=${action.id}`}>Gerenciar vendas →</a>
               </div>
             </article>
           ))}
