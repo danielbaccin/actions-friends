@@ -104,6 +104,9 @@ export default function ActionsList({ initialActions }: { initialActions: Action
               <div className="action-card-footer">
                 <span>/{action.slug}</span>
                 <div className="action-card-links">
+                  {(action.status === "draft" || action.status === "active") && (
+                    <a className="secondary-link-button" href={`/admin/actions/${action.id}/edit`}>Editar</a>
+                  )}
                   {action.status === "draft" && (
                     <button
                       className="primary-link-button"
