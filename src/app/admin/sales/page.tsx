@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { actions } from "@/db/schema";
+import { actionResults, actions, participants } from "@/db/schema";
 import { getCurrentAdmin } from "@/modules/auth/auth.service";
 import { listActionSales } from "@/modules/sales/sales.repository";
 import SalesWorkspace from "./sales-workspace";
@@ -26,7 +26,23 @@ export default async function AdminSalesPage({ searchParams }: Props) {
   }).from(actions).where(eq(actions.id, actionId)).limit(1);
   if (!action) notFound();
 
-  const sales = await listActionSales(action.id);
+  const [sales, resultRows] = await Promise.all([
+    listActionSales(action.id),
+    db.select({
+      winningNumber: actionResults.winningNumber,
+      winnerName: participants.name,
+      drawDate: actionResults.drawDate,
+      drawReference: actionResults.drawReference,
+      notes: actionResults.notes,
+    }).from(actionResults)
+      .innerJoin(participants, eq(actionResults.winnerParticipantId, participants.id))
+      .where(eq(actionResults.actionId, action.id)).limit(1),
+  ]);
+  const result = resultRows[0] ? {
+    ...resultRows[0],
+    drawDate: resultRows[0].drawDate.toISOString(),
+  } : null;
+
   return (
     <main className="admin-shell">
       <aside className="sidebar">
@@ -44,7 +60,11 @@ export default async function AdminSalesPage({ searchParams }: Props) {
           <div><p className="eyebrow">OPERAÇÃO DA AÇÃO</p><h1>Vendas</h1></div>
           <a className="secondary-link-button" href="/admin/actions">Voltar para ações</a>
         </header>
-        <SalesWorkspace action={action} initialSales={sales.map((sale) => ({...sale, createdAt: sale.createdAt.toISOString()}))} />
+        <SalesWorkspace
+          action={action}
+          initialSales={sales.map((sale) => ({...sale, createdAt: sale.createdAt.toISOString()}))}
+          initialResult={result}
+        />
       </section>
     </main>
   );
