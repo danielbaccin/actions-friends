@@ -922,3 +922,62 @@ p { color: var(--muted); line-height: 1.6; }
   .result-form .field-full { grid-column: auto; }
   .result-form button { width: 100%; min-height: 48px; }
 }
+
+
+/* Collapsible navigation for admin pages on mobile */
+.mobile-sidebar-menu {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .mobile-sidebar-menu {
+    display: block;
+    margin-top: 12px;
+  }
+
+  .mobile-sidebar-menu summary {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 10px;
+    padding: 0 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #f8fbf9;
+    color: var(--accent-dark);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .mobile-sidebar-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-menu-icon {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .mobile-sidebar-menu[open] summary {
+    border-color: #b8d8ca;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .mobile-sidebar-menu nav {
+    padding: 7px;
+    border: 1px solid #b8d8ca;
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    background: #fff;
+  }
+
+  .mobile-sidebar-menu .nav-link {
+    display: flex;
+    min-height: 42px;
+    margin: 2px 0;
+  }
+}
