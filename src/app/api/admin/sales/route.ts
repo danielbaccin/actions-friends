@@ -12,8 +12,20 @@ export const dynamic = "force-dynamic";
 function isSameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin) return false;
-  try { return new URL(origin).origin === new URL(request.url).origin; }
-  catch { return false; }
+
+  try {
+    const originUrl = new URL(origin);
+    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    const host = forwardedHost || request.headers.get("host");
+    const protocol = forwardedProto || new URL(request.url).protocol.replace(":", "");
+
+    if (!host || !protocol) return false;
+    const expectedOrigin = `${protocol}://${host}`;
+    return originUrl.origin === new URL(expectedOrigin).origin;
+  } catch {
+    return false;
+  }
 }
 
 export async function GET(request: Request) {
