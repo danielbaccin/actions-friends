@@ -71,7 +71,10 @@ export default function ActionsList({ initialActions }: { initialActions: Action
               </div>
               <div className="action-card-footer">
                 <span>/{action.slug}</span>
-                <a href={`/admin/sales?actionId=${action.id}`}>Gerenciar vendas →</a>
+                <div className="action-card-links">
+                  {(action.status === "active" || action.status === "closed") && <a href={`/a/${action.slug}`} target="_blank" rel="noreferrer">Página pública ↗</a>}
+                  <a href={`/admin/sales?actionId=${action.id}`}>Gerenciar vendas →</a>
+                </div>
               </div>
             </article>
           ))}
