@@ -582,3 +582,83 @@ p { color: var(--muted); line-height: 1.6; }
   .sales-action-heading { align-items: flex-start; }
   .sale-success-panel { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Mobile-first sales entry: keep the admin workflow focused on the form */
+@media (max-width: 700px) {
+  .sales-action-heading {
+    align-items: flex-start;
+    margin: 0 0 16px;
+  }
+  .sales-action-heading h2 {
+    font-size: 20px;
+    line-height: 1.25;
+  }
+  .sales-action-heading p {
+    font-size: 12px;
+  }
+  .sales-summary,
+  .sales-history {
+    display: none;
+  }
+  .sales-layout {
+    display: block;
+  }
+  .sale-entry-form {
+    padding: 20px 16px;
+    border-radius: 14px;
+  }
+  .sale-entry-form .form-section-heading {
+    margin-bottom: 18px;
+  }
+  .sale-entry-form .form-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .sale-entry-form .field-full {
+    grid-column: auto;
+  }
+  .sale-entry-form label {
+    gap: 8px;
+    font-size: 12px;
+  }
+  .sale-entry-form input,
+  .sale-entry-form textarea {
+    min-height: 48px;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+  .sale-entry-form textarea {
+    min-height: 88px;
+  }
+  .sale-submit {
+    min-height: 52px;
+    margin-top: 18px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .sale-entry-form .form-footnote {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .sale-success-panel {
+    margin-top: 14px;
+    padding: 18px 16px;
+    border-radius: 14px;
+  }
+  .sale-success-panel > div {
+    min-width: 0;
+  }
+  .sale-success-panel p {
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .sale-success-panel .secondary-link-button {
+    width: 100%;
+    min-height: 48px;
+    font-size: 12px;
+  }
+}
