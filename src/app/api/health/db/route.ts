@@ -7,13 +7,10 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const result = await db.execute(sql`SELECT current_database() AS database, current_user AS user`);
-    const row = result.rows[0] as { database: string; user: string } | undefined;
-
+    await db.execute(sql`SELECT 1`);
     return NextResponse.json({
       status: "ok",
-      database: row?.database,
-      user: row?.user,
+      service: "database",
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
