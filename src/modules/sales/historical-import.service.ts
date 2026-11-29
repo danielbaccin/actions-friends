@@ -22,6 +22,9 @@ export async function importHistoricalSales(actionId: string, buyers: Historical
 
   const seen = new Set<number>();
   const normalized = buyers.map((buyer) => {
+    if (!buyer || typeof buyer !== "object") {
+      throw new HistoricalImportError("Comprador inválido.", "INVALID_IMPORT");
+    }
     const name = typeof buyer.name === "string" ? buyer.name.trim() : "";
     if (!name || name.length > 160 || !Array.isArray(buyer.numbers) || buyer.numbers.length < 1) {
       throw new HistoricalImportError("Cada comprador precisa ter nome e ao menos um número.", "INVALID_IMPORT");
@@ -33,6 +36,7 @@ export async function importHistoricalSales(actionId: string, buyers: Historical
       }
       seen.add(number);
     }
+    if (seen.size > 10000) throw new HistoricalImportError("Limite de números por importação excedido.", "INVALID_IMPORT");
     return { name, numbers };
   });
 
