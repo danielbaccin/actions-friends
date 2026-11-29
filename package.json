@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "db:apply:initial": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f db/migrations/0001_initial_schema.sql",
     "db:generate": "drizzle-kit generate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:apply:admin": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f db/migrations/0002_admin_auth.sql",
+    "admin:create-owner": "tsx scripts/create-owner.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.7",
@@ -17,7 +19,8 @@
     "pg": "^8.16.3",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "dotenv": "^16.6.1"
+    "dotenv": "^16.6.1",
+    "argon2": "^0.44.0"
   },
   "devDependencies": {
     "@types/node": "^22.19.1",
@@ -27,6 +30,7 @@
     "drizzle-kit": "^0.31.8",
     "eslint": "^9.39.1",
     "eslint-config-next": "^15.5.7",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.6"
   }
 }
