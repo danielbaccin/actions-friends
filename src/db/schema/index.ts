@@ -114,6 +114,23 @@ export const auditLogs = pgTable("audit_logs", {
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
 
+export const adminInvites = pgTable("admin_invites", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: varchar("name", { length: 160 }).notNull(),
+  email: varchar("email", { length: 254 }).notNull(),
+  emailNormalized: varchar("email_normalized", { length: 254 }).notNull(),
+  role: varchar("role", { length: 20 }).$type<"owner" | "admin">().notNull(),
+  tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true, mode: "date" }),
+  createdByAdminId: uuid("created_by_admin_id").notNull().references(() => adminUsers.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+}, (table) => [
+  check("admin_invites_role_check", sql`${table.role} IN ('owner', 'admin')`),
+  index("idx_admin_invites_email").on(table.emailNormalized),
+  index("idx_admin_invites_expiry").on(table.expiresAt),
+]);
+
 export type Action = typeof actions.$inferSelect;
 export type NewAction = typeof actions.$inferInsert;
 export type Participant = typeof participants.$inferSelect;
