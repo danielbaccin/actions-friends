@@ -1,5 +1,4 @@
 import {
-  bigint,
   check,
   foreignKey,
   index,
