@@ -1,4 +1,5 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { randomInt } from "node:crypto";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { actionNumbers, actions, auditLogs, participants, sales } from "@/db/schema";
 
@@ -81,13 +82,18 @@ export async function registerConfirmedSale(input: RegisterConfirmedSaleInput) {
       throw new SaleRegistrationError("Action is not active", "ACTION_NOT_ACTIVE");
     }
 
-    const availableNumbers = await tx
+    const availablePool = await tx
       .select({ id: actionNumbers.id, number: actionNumbers.number })
       .from(actionNumbers)
       .where(and(eq(actionNumbers.actionId, action.id), eq(actionNumbers.status, "available")))
-      .orderBy(sql`random()`)
-      .limit(input.quantity)
-      .for("update", { skipLocked: true });
+      .for("update");
+
+    // Use Node's cryptographically secure RNG to choose a unique subset.
+    for (let index = 0; index < Math.min(input.quantity, availablePool.length); index += 1) {
+      const randomIndex = randomInt(index, availablePool.length);
+      [availablePool[index], availablePool[randomIndex]] = [availablePool[randomIndex], availablePool[index]];
+    }
+    const availableNumbers = availablePool.slice(0, input.quantity);
 
     if (availableNumbers.length !== input.quantity) {
       throw new SaleRegistrationError(
