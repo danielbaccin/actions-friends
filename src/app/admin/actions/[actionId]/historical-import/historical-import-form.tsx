@@ -34,7 +34,7 @@ export default function HistoricalImportForm({ action }: { action: Action }) {
       return buyers;
     } catch { return null; }
   }, [raw]);
-  const numberList = parsed?.flatMap((buyer) => Array.isArray(buyer.numbers) ? buyer.numbers : []) ?? [];
+  const numberList = parsed?.flatMap((buyer) => buyer && typeof buyer === "object" && Array.isArray(buyer.numbers) ? buyer.numbers : []) ?? [];
   const duplicates = numberList.filter((number, index) => numberList.indexOf(number) !== index);
   const total = numberList.length;
   const totalValue = total * Number(action.unitPrice);
@@ -65,7 +65,7 @@ export default function HistoricalImportForm({ action }: { action: Action }) {
   }
 
   return (
-    <section className="form-card">
+    <section className="action-form">
       <div className="form-section">
         <h2>Conferência da importação</h2>
         <p>Os registros abaixo já estão preenchidos com a relação histórica informada. Todos serão registrados como pagos, sem telefone, com origem MIGRAÇÃO.</p>
@@ -75,8 +75,8 @@ export default function HistoricalImportForm({ action }: { action: Action }) {
           <strong>{totalValue.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong>
         </div>
         <p>Faixa da ação: {action.startNumber}–{action.endNumber} · Valor por número: {Number(action.unitPrice).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
-        <label className="form-label" htmlFor="historical-buyers">Dados (JSON)</label>
-        <textarea id="historical-buyers" className="form-input" rows={20} value={raw} onChange={(event) => setRaw(event.target.value)} spellCheck={false} />
+        <label htmlFor="historical-buyers">Dados (JSON)</label>
+        <textarea id="historical-buyers" rows={20} value={raw} onChange={(event) => setRaw(event.target.value)} spellCheck={false} />
         {duplicates.length > 0 && <p className="form-error">Existem números repetidos.</p>}
         {error && <p className="form-error" role="alert">{error}</p>}
         {success && <p className="form-success" role="status">{success}</p>}
