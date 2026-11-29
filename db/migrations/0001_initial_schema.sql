@@ -43,7 +43,7 @@ CREATE TABLE sales (
     CHECK (status IN ('pending', 'confirmed', 'cancelled')),
   payment_reference text,
   notes text,
-  confirmed_at timestamptz,
+  confirmed_at timestamptz DEFAULT now(),
   cancelled_at timestamptz,
   cancellation_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -105,8 +105,8 @@ CREATE FUNCTION populate_action_numbers() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
   INSERT INTO action_numbers (action_id, number)
-  SELECT NEW.id, value
-  FROM generate_series(NEW.start_number, NEW.end_number) AS value;
+  SELECT NEW.id, number_value
+  FROM generate_series(NEW.start_number, NEW.end_number) AS series(number_value);
   RETURN NEW;
 END;
 $$;
