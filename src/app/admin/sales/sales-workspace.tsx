@@ -59,7 +59,15 @@ export default function SalesWorkspace({ action, initialSales }: { action: Actio
   }
 
   const message = lastSale
-    ? `Olá, ${lastSale.participantName}! Seu pagamento foi confirmado para a ação "${action.name}".\\n\\nSeus números: ${lastSale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}\\nQuantidade: ${lastSale.quantity}\\nValor: ${Number(lastSale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}\\n\\nObrigado por participar! Boa sorte!`
+    ? [
+        `Olá, ${lastSale.participantName}! Seu pagamento foi confirmado para a ação "${action.name}".`,
+        "",
+        `Seus números: ${lastSale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}`,
+        `Quantidade: ${lastSale.quantity}`,
+        `Valor: ${Number(lastSale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`,
+        "",
+        "Obrigado por participar! Boa sorte!",
+      ].join("\n")
     : "";
 
   async function copyMessage() {
