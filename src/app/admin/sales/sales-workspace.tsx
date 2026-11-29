@@ -58,9 +58,8 @@ export default function SalesWorkspace({ action, initialSales }: { action: Actio
     } finally { setLoading(false); }
   }
 
-  const publicUrl = typeof window !== "undefined" ? `${window.location.origin}/acoes/${action.slug}` : `/acoes/${action.slug}`;
   const message = lastSale
-    ? `Olá, ${lastSale.participantName}! Seu pagamento foi confirmado para a ação "${action.name}".\\n\\nSeus números: ${lastSale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}\\nQuantidade: ${lastSale.quantity}\\nValor: ${Number(lastSale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}\\n\\nObrigado por participar! Boa sorte!\\n${publicUrl}`
+    ? `Olá, ${lastSale.participantName}! Seu pagamento foi confirmado para a ação "${action.name}".\\n\\nSeus números: ${lastSale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}\\nQuantidade: ${lastSale.quantity}\\nValor: ${Number(lastSale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}\\n\\nObrigado por participar! Boa sorte!`
     : "";
 
   async function copyMessage() {
@@ -87,7 +86,7 @@ export default function SalesWorkspace({ action, initialSales }: { action: Actio
             <label>Quantidade de números *<input required type="number" min="1" max="10000" step="1" value={quantity} onChange={(e) => setQuantity(e.target.value)}/></label>
             <label>Valor total<input readOnly value={total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/></label>
             <label className="field-full">Referência do pagamento (opcional)<input maxLength={500} value={paymentReference} onChange={(e) => setPaymentReference(e.target.value)} placeholder="Identificador ou observação do PIX"/></label>
-            <label className="field-full">Observações (opcional)<textarea rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes("notes", e.target.value)}/></label>
+            <label className="field-full">Observações (opcional)<textarea rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)}/></label>
           </div>
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="primary-link-button sale-submit" type="submit" disabled={loading || action.status !== "active"}>{loading ? "Registrando..." : "Confirmar pagamento e atribuir números"}</button>
