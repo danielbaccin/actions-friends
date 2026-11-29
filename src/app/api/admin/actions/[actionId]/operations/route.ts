@@ -1,5 +1,6 @@
+import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { actionNumbers, actionResults, actions, auditLogs, participants, sales } from "@/db/schema";
 import { getCurrentAdmin } from "@/modules/auth/auth.service";
@@ -36,7 +37,7 @@ export async function POST(request: Request, context: RouteContext) {
       if (action.status !== "active") return { error: "Somente ações ativas podem ser encerradas.", status: 409 };
 
       // Pick uniformly from the action's confirmed sold numbers.
-      const [winner] = await tx.select({
+      const eligibleNumbers = await tx.select({
         winningNumber: actionNumbers.number,
         participantId: participants.id,
         winnerName: participants.name,
@@ -46,9 +47,11 @@ export async function POST(request: Request, context: RouteContext) {
         .where(and(
           eq(actionNumbers.actionId, actionId),
           eq(actionNumbers.status, "sold"),
-        ))
-        .orderBy(sql`random()`)
-        .limit(1);
+        ));
+
+      const winner = eligibleNumbers.length > 0
+        ? eligibleNumbers[randomInt(eligibleNumbers.length)]
+        : null;
 
       if (!winner) {
         return { error: "Não há números vendidos e confirmados para realizar o sorteio. A ação continua ativa.", status: 409 };
