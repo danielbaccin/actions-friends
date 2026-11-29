@@ -1,4 +1,4 @@
-import { count, eq, sql } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { actionNumbers, actions, sales } from "@/db/schema";
 
@@ -29,9 +29,9 @@ export async function findPublicActionBySlug(slug: string) {
   const [numberStats] = await db
     .select({
       total: count(),
-      available: count(sql`(*) FILTER (WHERE ${actionNumbers.status} = 'available')`),
-      sold: count(sql`(*) FILTER (WHERE ${actionNumbers.status} = 'sold')`),
-      blocked: count(sql`(*) FILTER (WHERE ${actionNumbers.status} = 'blocked')`),
+      available: sql<number>`count(*) FILTER (WHERE ${actionNumbers.status} = 'available')`.mapWith(Number),
+      sold: sql<number>`count(*) FILTER (WHERE ${actionNumbers.status} = 'sold')`.mapWith(Number),
+      blocked: sql<number>`count(*) FILTER (WHERE ${actionNumbers.status} = 'blocked')`.mapWith(Number),
     })
     .from(actionNumbers)
     .where(eq(actionNumbers.actionId, action.id));
@@ -39,7 +39,7 @@ export async function findPublicActionBySlug(slug: string) {
   const [confirmedSales] = await db
     .select({ count: count() })
     .from(sales)
-    .where(sql`${sales.actionId} = ${action.id} AND ${sales.status} = 'confirmed'`);
+    .where(and(eq(sales.actionId, action.id), eq(sales.status, "confirmed")));
 
   return {
     ...action,
