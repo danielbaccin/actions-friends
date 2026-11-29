@@ -35,7 +35,7 @@ export default async function AdminDashboardPage() {
         </a>
         <p className="sidebar-label">MENU PRINCIPAL</p>
         <a className="nav-link nav-link-active" href="/admin">Visão geral</a>
-        <a className="nav-link nav-link-disabled" href="#acoes" aria-disabled="true">Ações <span>Em breve</span></a>
+        <a className="nav-link" href="/admin/actions">Ações</a>
         <a className="nav-link nav-link-disabled" href="#vendas" aria-disabled="true">Vendas <span>Em breve</span></a>
         <div className="sidebar-bottom">
           <div className="profile-avatar">{admin.name.slice(0, 1).toUpperCase()}</div>
