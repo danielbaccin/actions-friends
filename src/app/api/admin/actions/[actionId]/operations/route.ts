@@ -41,8 +41,8 @@ export async function POST(request: Request, context: RouteContext) {
         });
         return { data: { status: "closed" } };
       });
-      return NextResponse.json(result.error ? { error: result.error } : { data: result.data },
-        { status: result.error ? result.status : 200 });
+      if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
+      return NextResponse.json({ data: result.data }, { status: 200 });
     }
 
     if (input.operation === "result") {
@@ -90,8 +90,8 @@ export async function POST(request: Request, context: RouteContext) {
         });
         return { data: { winningNumber, winnerName: winner.participantName } };
       });
-      return NextResponse.json(result.error ? { error: result.error } : { data: result.data },
-        { status: result.error ? result.status : 201 });
+      if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
+      return NextResponse.json({ data: result.data }, { status: 201 });
     }
 
     return NextResponse.json({ error: "Operação não reconhecida." }, { status: 400 });
