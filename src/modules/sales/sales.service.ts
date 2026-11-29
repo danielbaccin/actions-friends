@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { actionNumbers, actions, auditLogs, participants, sales } from "@/db/schema";
 
@@ -131,22 +131,11 @@ export async function registerConfirmedSale(input: RegisterConfirmedSaleInput) {
         confirmedAt: sales.confirmedAt,
       });
 
+    // Update only the exact numbers selected and locked above.
     await tx
       .update(actionNumbers)
       .set({ status: "sold", saleId: sale.id })
-      .where(
-        // The row locks above guarantee these exact selected numbers remain reserved
-        // until this transaction commits.
-        eq(actionNumbers.saleId, null),
-      );
-
-    // Update only the numbers selected and locked above.
-    for (const number of availableNumbers) {
-      await tx
-        .update(actionNumbers)
-        .set({ status: "sold", saleId: sale.id })
-        .where(eq(actionNumbers.id, number.id));
-    }
+      .where(inArray(actionNumbers.id, availableNumbers.map((item) => item.id)));
 
     await tx.insert(auditLogs).values({
       actionId: action.id,
