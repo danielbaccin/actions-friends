@@ -849,3 +849,14 @@ p { color: var(--muted); line-height: 1.6; }
   .public-info-row { align-items: flex-start; flex-direction: column; gap: 6px; }
   .public-info-row strong { text-align: left; }
 }
+
+
+.action-card-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.action-card-links a { white-space: nowrap; }
+@media (max-width: 480px) {
+  .action-card-links { align-items: flex-end; flex-direction: column; gap: 7px; }
+}
