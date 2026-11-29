@@ -1,4 +1,4 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { actionNumbers, actions, auditLogs, participants, sales } from "@/db/schema";
 
@@ -84,7 +84,7 @@ export async function registerConfirmedSale(input: RegisterConfirmedSaleInput) {
     const availableNumbers = await tx
       .select({ id: actionNumbers.id, number: actionNumbers.number })
       .from(actionNumbers)
-      .where(eq(actionNumbers.actionId, action.id))
+      .where(and(eq(actionNumbers.actionId, action.id), eq(actionNumbers.status, "available")))
       .orderBy(asc(actionNumbers.number))
       .limit(input.quantity)
       .for("update", { skipLocked: true });
