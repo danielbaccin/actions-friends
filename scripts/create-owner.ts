@@ -1,9 +1,9 @@
 import { config } from "dotenv";
 config({ path: ".env.local" });
 config();
+
 import argon2 from "argon2";
 import { eq } from "drizzle-orm";
-import { db, pool } from "../src/db/client";
 import { adminUsers } from "../src/db/schema";
 
 async function main() {
@@ -18,40 +18,43 @@ async function main() {
     throw new Error("OWNER_PASSWORD must contain at least 12 characters.");
   }
 
-  const emailNormalized = email.toLowerCase();
-  const [existingOwner] = await db.select({ id: adminUsers.id })
-    .from(adminUsers)
-    .where(eq(adminUsers.role, "owner"))
-    .limit(1);
+  // Import only after dotenv has loaded DATABASE_URL.
+  const { db, pool } = await import("../src/db/client");
 
-  if (existingOwner) {
-    throw new Error("An owner already exists. Owner bootstrap can only run once.");
+  try {
+    const emailNormalized = email.toLowerCase();
+    const [existingOwner] = await db.select({ id: adminUsers.id })
+      .from(adminUsers)
+      .where(eq(adminUsers.role, "owner"))
+      .limit(1);
+
+    if (existingOwner) {
+      throw new Error("An owner already exists. Owner bootstrap can only run once.");
+    }
+
+    const passwordHash = await argon2.hash(password, {
+      type: argon2.argon2id,
+      memoryCost: 19456,
+      timeCost: 2,
+      parallelism: 1,
+    });
+
+    await db.insert(adminUsers).values({
+      name,
+      email,
+      emailNormalized,
+      passwordHash,
+      role: "owner",
+      status: "active",
+    });
+
+    process.stdout.write("Initial owner created successfully.\n");
+  } finally {
+    await pool.end();
   }
-
-  const passwordHash = await argon2.hash(password, {
-    type: argon2.argon2id,
-    memoryCost: 19456,
-    timeCost: 2,
-    parallelism: 1,
-  });
-
-  await db.insert(adminUsers).values({
-    name,
-    email,
-    emailNormalized,
-    passwordHash,
-    role: "owner",
-    status: "active",
-  });
-
-  process.stdout.write("Initial owner created successfully.\n");
 }
 
-main()
-  .catch((error) => {
-    process.stderr.write(`${error instanceof Error ? error.message : "Owner creation failed"}\n`);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await pool.end();
-  });
+main().catch((error) => {
+  process.stderr.write(`${error instanceof Error ? error.message : "Owner creation failed"}\n`);
+  process.exitCode = 1;
+});
