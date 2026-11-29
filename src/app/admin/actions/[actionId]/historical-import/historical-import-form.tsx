@@ -69,7 +69,7 @@ export default function HistoricalImportForm({ action }: { action: Action }) {
       <div className="form-section">
         <h2>Conferência da importação</h2>
         <p>Os registros abaixo já estão preenchidos com a relação histórica informada. Todos serão registrados como pagos, sem telefone, com origem MIGRAÇÃO.</p>
-        <div className="action-card-meta">
+        <div className="historical-import-summary">
           <span>{parsed?.length ?? 0} compradores</span>
           <span>{total} números</span>
           <strong>{totalValue.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong>
