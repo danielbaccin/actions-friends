@@ -11,8 +11,16 @@ type SaleItem = {
   id: string; quantity: number; totalAmount: string; status: string;
   createdAt: string; participantName: string; participantPhone: string; numbers: number[];
 };
+type PublishedResult = {
+  winningNumber: number; winnerName: string; drawDate: string;
+  drawReference: string | null; notes: string | null;
+};
 
-export default function SalesWorkspace({ action, initialSales }: { action: ActionInfo; initialSales: SaleItem[] }) {
+export default function SalesWorkspace({
+  action, initialSales, initialResult,
+}: {
+  action: ActionInfo; initialSales: SaleItem[]; initialResult: PublishedResult | null;
+}) {
   const router = useRouter();
   const [sales, setSales] = useState(initialSales);
   const [name, setName] = useState("");
@@ -23,10 +31,21 @@ export default function SalesWorkspace({ action, initialSales }: { action: Actio
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [lastSale, setLastSale] = useState<SaleItem | null>(null);
+  const [status, setStatus] = useState(action.status);
+  const [publishedResult, setPublishedResult] = useState(initialResult);
+  const [winningNumber, setWinningNumber] = useState("");
+  const [drawReference, setDrawReference] = useState("");
+  const [resultNotes, setResultNotes] = useState("");
+  const [operationError, setOperationError] = useState("");
+  const [operationLoading, setOperationLoading] = useState(false);
 
   const total = useMemo(() => Number(action.unitPrice) * Math.max(0, Number(quantity) || 0), [action.unitPrice, quantity]);
   const confirmedTotal = sales.filter((sale) => sale.status === "confirmed")
     .reduce((sum, sale) => sum + Number(sale.totalAmount), 0);
+  const soldNumbers = useMemo(() => sales
+    .filter((sale) => sale.status === "confirmed")
+    .flatMap((sale) => sale.numbers.map((number) => ({ number, participantName: sale.participantName })))
+    .sort((a, b) => a.number - b.number), [sales]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,11 +93,63 @@ export default function SalesWorkspace({ action, initialSales }: { action: Actio
     if (message) await navigator.clipboard.writeText(message);
   }
 
+  async function runOperation(payload: Record<string, unknown>) {
+    setOperationLoading(true);
+    setOperationError("");
+    try {
+      const response = await fetch(`/api/admin/actions/${action.id}/operations`, {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = await response.json();
+      if (!response.ok) {
+        setOperationError(body.error || "Não foi possível concluir a operação.");
+        return false;
+      }
+      return body.data;
+    } catch {
+      setOperationError("Não foi possível conectar ao servidor.");
+      return false;
+    } finally {
+      setOperationLoading(false);
+    }
+  }
+
+  async function closeAction() {
+    if (!window.confirm("Deseja encerrar esta ação? Depois disso não será possível registrar novas vendas.")) return;
+    const result = await runOperation({ operation: "close" });
+    if (result) {
+      setStatus("closed");
+      router.refresh();
+    }
+  }
+
+  async function publishResult(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const result = await runOperation({
+      operation: "result",
+      winningNumber: Number(winningNumber),
+      drawReference,
+      notes: resultNotes,
+    });
+    if (result) {
+      setPublishedResult({
+        winningNumber: result.winningNumber,
+        winnerName: result.winnerName,
+        drawDate: new Date().toISOString(),
+        drawReference: drawReference || null,
+        notes: resultNotes || null,
+      });
+      router.refresh();
+    }
+  }
+
   return (
     <>
       <div className="sales-action-heading">
         <div><h2>{action.name}</h2><p>Faixa {action.startNumber}–{action.endNumber} · {Number(action.unitPrice).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} por número</p></div>
-        <span className={`status-pill status-${action.status}`}>{action.status === "active" ? "Ativa" : action.status}</span>
+        <span className={`status-pill status-${status}`}>{status === "active" ? "Ativa" : status === "closed" ? "Encerrada" : status}</span>
       </div>
       <div className="sales-summary">
         <article><span>Vendas registradas</span><strong>{sales.length}</strong></article>
@@ -97,7 +168,7 @@ export default function SalesWorkspace({ action, initialSales }: { action: Actio
             <label className="field-full">Observações (opcional)<textarea rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)}/></label>
           </div>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="primary-link-button sale-submit" type="submit" disabled={loading || action.status !== "active"}>{loading ? "Registrando..." : "Confirmar pagamento e atribuir números"}</button>
+          <button className="primary-link-button sale-submit" type="submit" disabled={loading || status !== "active"}>{loading ? "Registrando..." : "Confirmar pagamento e atribuir números"}</button>
           <p className="form-footnote">A venda e a atribuição dos números são gravadas juntas em uma transação.</p>
         </form>
         <section className="sales-history">
@@ -112,6 +183,39 @@ export default function SalesWorkspace({ action, initialSales }: { action: Actio
         <div><strong>Venda registrada com sucesso!</strong><p>Números atribuídos: {lastSale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}</p></div>
         <button className="secondary-link-button" type="button" onClick={copyMessage}>Copiar mensagem para WhatsApp</button>
       </div>}
+
+      <section className="action-form action-operations-panel">
+        <div className="form-section-heading"><span>✓</span><div><h2>Encerramento e resultado</h2><p>Encerre as vendas e, quando tiver o sorteio, publique o número vencedor.</p></div></div>
+        {status === "active" ? (
+          <div className="operation-row">
+            <div><strong>Encerrar ação</strong><p>Impede novos registros de venda. O resultado poderá ser informado depois.</p></div>
+            <button className="secondary-link-button" type="button" disabled={operationLoading} onClick={closeAction}>{operationLoading ? "Processando..." : "Encerrar ação"}</button>
+          </div>
+        ) : status === "closed" && !publishedResult ? (
+          <form className="form-grid result-form" onSubmit={publishResult}>
+            <p className="field-full operation-hint">A ação está encerrada. Selecione um número vendido e confirmado para publicar o ganhador.</p>
+            <label className="field-full">Número vencedor *
+              <select required value={winningNumber} onChange={(e) => setWinningNumber(e.target.value)}>
+                <option value="">Selecione um número vendido</option>
+                {soldNumbers.map((item) => <option key={item.number} value={item.number}>{String(item.number).padStart(2, "0")} — {item.participantName}</option>)}
+              </select>
+            </label>
+            <label className="field-full">Referência do sorteio (opcional)<input maxLength={500} value={drawReference} onChange={(e) => setDrawReference(e.target.value)} placeholder="Ex.: resultado da Loteria Federal, concurso..."/></label>
+            <label className="field-full">Observações (opcional)<textarea rows={2} maxLength={2000} value={resultNotes} onChange={(e) => setResultNotes(e.target.value)}/></label>
+            {soldNumbers.length === 0 && <p className="form-error field-full">Ainda não há números vendidos e confirmados para selecionar.</p>}
+            <div className="field-full"><button className="primary-link-button" type="submit" disabled={operationLoading || soldNumbers.length === 0 || !winningNumber}>{operationLoading ? "Publicando..." : "Publicar resultado"}</button></div>
+          </form>
+        ) : publishedResult ? (
+          <div className="published-result-admin">
+            <span>RESULTADO PUBLICADO</span>
+            <strong>Número {String(publishedResult.winningNumber).padStart(2, "0")}</strong>
+            <p>Ganhador(a): {publishedResult.winnerName}</p>
+            {publishedResult.drawReference && <p>Referência: {publishedResult.drawReference}</p>}
+            <a href={`/a/${action.slug}`} target="_blank" rel="noreferrer">Ver página pública ↗</a>
+          </div>
+        ) : <p className="operation-hint">Esta ação não está disponível para encerramento ou publicação de resultado.</p>}
+        {operationError && <p className="form-error" role="alert">{operationError}</p>}
+      </section>
     </>
   );
 }
