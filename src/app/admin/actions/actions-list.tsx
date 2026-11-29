@@ -1,0 +1,82 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+type ActionItem = {
+  id: string;
+  slug: string;
+  name: string;
+  prizeDescription: string;
+  startNumber: number;
+  endNumber: number;
+  unitPrice: string;
+  status: "draft" | "active" | "closed" | "cancelled";
+  drawDate: string | null;
+  createdAt: string;
+  numberCount: number;
+};
+
+const statusLabels = {
+  draft: "Rascunho",
+  active: "Ativa",
+  closed: "Encerrada",
+  cancelled: "Cancelada",
+};
+
+export default function ActionsList({ initialActions }: { initialActions: ActionItem[] }) {
+  const [filter, setFilter] = useState("all");
+  const filtered = useMemo(
+    () => filter === "all" ? initialActions : initialActions.filter((item) => item.status === filter),
+    [filter, initialActions],
+  );
+
+  return (
+    <>
+      <div className="actions-toolbar">
+        <div>
+          <h2>Suas ações</h2>
+          <p>{initialActions.length} {initialActions.length === 1 ? "ação cadastrada" : "ações cadastradas"}</p>
+        </div>
+        <select aria-label="Filtrar ações" value={filter} onChange={(event) => setFilter(event.target.value)}>
+          <option value="all">Todas as situações</option>
+          <option value="draft">Rascunhos</option>
+          <option value="active">Ativas</option>
+          <option value="closed">Encerradas</option>
+          <option value="cancelled">Canceladas</option>
+        </select>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="empty-state">
+          <div className="empty-icon">AF</div>
+          <h2>{initialActions.length === 0 ? "Sua primeira ação começa aqui" : "Nenhuma ação encontrada"}</h2>
+          <p>{initialActions.length === 0
+            ? "Cadastre uma ação para configurar o prêmio, os números e as informações de pagamento."
+            : "Não há ações com essa situação."}</p>
+          {initialActions.length === 0 && <a className="primary-link-button" href="/admin/actions/new">Criar primeira ação</a>}
+        </div>
+      ) : (
+        <div className="actions-grid">
+          {filtered.map((action) => (
+            <article className="action-card" key={action.id}>
+              <div className="action-card-top">
+                <span className={`status-pill status-${action.status}`}>{statusLabels[action.status]}</span>
+                <span className="action-number-range">{action.startNumber}–{action.endNumber}</span>
+              </div>
+              <h3>{action.name}</h3>
+              <p className="action-prize">{action.prizeDescription}</p>
+              <div className="action-card-meta">
+                <span>{action.numberCount} números gerados</span>
+                <strong>{Number(action.unitPrice).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} / número</strong>
+              </div>
+              <div className="action-card-footer">
+                <span>/{action.slug}</span>
+                <a href={`/api/actions/${action.slug}`} target="_blank" rel="noreferrer">Ver dados públicos ↗</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
