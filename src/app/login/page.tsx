@@ -9,7 +9,19 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+
+  // Never leave credentials in the browser address bar. Strip legacy/manual
+  // query-string attempts and render a clean login URL.
+  if ("email" in params || "password" in params) {
+    redirect("/login");
+  }
+
   const admin = await getCurrentAdmin();
   if (admin) redirect("/admin");
 
