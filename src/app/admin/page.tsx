@@ -33,6 +33,14 @@ export default async function AdminDashboardPage() {
           <span className="brand-mark brand-mark-small">AF</span>
           <span>Actions Friends</span>
         </a>
+        <details className="mobile-sidebar-menu">
+          <summary><span className="mobile-menu-icon" aria-hidden="true">☰</span> Menu</summary>
+          <nav aria-label="Navegação principal">
+            <a className="nav-link" href="/admin">Visão geral</a>
+            <a className="nav-link" href="/admin/actions">Ações</a>
+            {admin.role === "owner" && <a className="nav-link" href="/admin/team">Equipe</a>}
+          </nav>
+        </details>
         <p className="sidebar-label">MENU PRINCIPAL</p>
         <a className="nav-link nav-link-active" href="/admin">Visão geral</a>
         <a className="nav-link" href="/admin/actions">Ações</a>
