@@ -14,6 +14,7 @@ type ActionItem = {
   drawDate: string | null;
   createdAt: string;
   numberCount: number;
+  confirmedTotal: number;
 };
 
 const statusLabels = {
@@ -27,6 +28,7 @@ export default function ActionsList({ initialActions, isOwner }: { initialAction
   const [actions, setActions] = useState(initialActions);
   const [filter, setFilter] = useState("all");
   const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const filtered = useMemo(
     () => filter === "all" ? actions : actions.filter((item) => item.status === filter),
@@ -58,6 +60,27 @@ export default function ActionsList({ initialActions, isOwner }: { initialAction
       setErrors((current) => ({ ...current, [action.id]: "Não foi possível conectar ao servidor." }));
     } finally {
       setPublishingId(null);
+    }
+  }
+
+  async function deleteAction(action: ActionItem) {
+    if (!window.confirm(`Excluir "${action.name}"? Essa ação só poderá ser excluída se ainda não possuir vendas registradas. Essa operação não pode ser desfeita.`)) return;
+    setDeletingId(action.id);
+    setErrors((current) => ({ ...current, [action.id]: "" }));
+    try {
+      const response = await fetch(`/api/admin/actions/${action.id}`, {
+        method: "DELETE", credentials: "same-origin",
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setErrors((current) => ({ ...current, [action.id]: result.error || "Não foi possível excluir a ação." }));
+        return;
+      }
+      setActions((current) => current.filter((item) => item.id !== action.id));
+    } catch {
+      setErrors((current) => ({ ...current, [action.id]: "Não foi possível conectar ao servidor." }));
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -96,32 +119,29 @@ export default function ActionsList({ initialActions, isOwner }: { initialAction
               </div>
               <h3>{action.name}</h3>
               <p className="action-prize">{action.prizeDescription}</p>
-              <div className="action-card-meta">
+              <div className="action-card-meta action-card-financial">
                 <span>{action.numberCount} números gerados</span>
                 <strong>{Number(action.unitPrice).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} / número</strong>
+                <div><small>Total confirmado</small><strong>{action.confirmedTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong></div>
               </div>
               {errors[action.id] && <p className="form-error" role="alert">{errors[action.id]}</p>}
               <div className="action-card-footer">
                 <span>/{action.slug}</span>
-                <div className="action-card-links">
-                  {(action.status === "draft" || action.status === "active") && (
-                    <a className="secondary-link-button" href={`/admin/actions/${action.id}/edit`}>Editar</a>
-                  )}
-                  {action.status === "draft" && (
-                    <button
-                      className="primary-link-button"
-                      type="button"
-                      onClick={() => publishAction(action)}
-                      disabled={publishingId === action.id}
-                    >
-                      {publishingId === action.id ? "Publicando..." : "Publicar ação"}
-                    </button>
-                  )}
-                  {action.status === "active" && isOwner && <a className="secondary-link-button" href={`/admin/actions/${action.id}/historical-import`}>Importar registros históricos</a>}
-                  {(action.status === "active" || action.status === "closed") && <a href={`/a/${action.slug}`} target="_blank" rel="noreferrer">Página pública ↗</a>}
-                  <a href={`/admin/sales?actionId=${action.id}`}>Gerenciar vendas →</a>
-                </div>
               </div>
+              <nav className="action-card-menu" aria-label={`Opções da ação ${action.name}`}>
+                {(action.status === "draft" || action.status === "active") && (
+                  <a href={`/admin/actions/${action.id}/edit`}>Editar</a>
+                )}
+                {action.status === "draft" && (
+                  <button type="button" onClick={() => publishAction(action)} disabled={publishingId === action.id}>
+                    {publishingId === action.id ? "Publicando..." : "Publicar"}
+                  </button>
+                )}
+                {action.status === "active" && isOwner && <a href={`/admin/actions/${action.id}/historical-import`}>Importar histórico</a>}
+                {(action.status === "active" || action.status === "closed") && <a href={`/a/${action.slug}`} target="_blank" rel="noreferrer">Página pública ↗</a>}
+                <a href={`/admin/sales?actionId=${action.id}`}>Vendas</a>
+                {isOwner && <button className="action-card-delete" type="button" onClick={() => deleteAction(action)} disabled={deletingId === action.id}>{deletingId === action.id ? "Excluindo..." : "Excluir"}</button>}
+              </nav>
             </article>
           ))}
         </div>
