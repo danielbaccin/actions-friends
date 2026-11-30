@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { count, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { actionNumbers, actions, auditLogs, sales } from "@/db/schema";
+import { actionNumbers, actionResults, actions, auditLogs, sales } from "@/db/schema";
 import { getCurrentAdmin } from "@/modules/auth/auth.service";
 
 export const runtime = "nodejs";
@@ -136,5 +136,48 @@ export async function PUT(request: Request, context: RouteContext) {
   } catch (error) {
     console.error("Admin action update failed:", error);
     return NextResponse.json({ error: "Não foi possível atualizar a ação." }, { status: 500 });
+  }
+}
+
+
+export async function DELETE(request: Request, context: RouteContext) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Origem da solicitação inválida." }, { status: 403 });
+  }
+
+  const admin = await getCurrentAdmin();
+  if (!admin) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  if (admin.role !== "owner") {
+    return NextResponse.json({ error: "Somente o Owner pode excluir ações." }, { status: 403 });
+  }
+
+  const { actionId } = await context.params;
+  try {
+    const result = await db.transaction(async (tx) => {
+      const [action] = await tx.select({
+        id: actions.id, name: actions.name,
+      }).from(actions).where(eq(actions.id, actionId)).for("update").limit(1);
+      if (!action) return { error: "Ação não encontrada.", status: 404 };
+
+      const [{ totalSales }] = await tx.select({ totalSales: count() })
+        .from(sales).where(eq(sales.actionId, actionId));
+      if (totalSales > 0) {
+        return { error: "Esta ação possui vendas registradas e não pode ser excluída. Para preservar o histórico, mantenha-a no sistema.", status: 409 };
+      }
+
+      await tx.delete(actionResults).where(eq(actionResults.actionId, actionId));
+      await tx.delete(actionNumbers).where(eq(actionNumbers.actionId, actionId));
+      await tx.delete(auditLogs).where(eq(auditLogs.actionId, actionId));
+      await tx.delete(actions).where(eq(actions.id, actionId));
+      return { data: { id: action.id, name: action.name } };
+    });
+
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status });
+    }
+    return NextResponse.json({ data: result.data });
+  } catch (error) {
+    console.error("Admin action deletion failed:", error);
+    return NextResponse.json({ error: "Não foi possível excluir a ação." }, { status: 500 });
   }
 }
