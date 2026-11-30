@@ -1068,3 +1068,64 @@ p { color: var(--muted); line-height: 1.6; }
   .sales-history-heading { align-items: flex-start; flex-direction: column; }
   .copy-numbers-button { width: 100%; }
 }
+
+
+/* Rich public descriptions: readable Markdown with a clear visual hierarchy */
+.public-markdown {
+  color: #52615b;
+  font-size: 15px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.public-markdown > :first-child { margin-top: 0; }
+.public-markdown > :last-child { margin-bottom: 0; }
+.public-markdown p { margin: 0 0 14px; color: inherit; line-height: inherit; }
+.public-markdown h1,
+.public-markdown h2,
+.public-markdown h3,
+.public-markdown h4 {
+  margin: 22px 0 10px;
+  color: var(--foreground);
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+.public-markdown h1 { font-size: 1.55em; }
+.public-markdown h2 { font-size: 1.35em; }
+.public-markdown h3 { font-size: 1.12em; }
+.public-markdown ul,
+.public-markdown ol {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0 18px;
+  padding-left: 1.45em;
+}
+.public-markdown li { padding-left: 3px; }
+.public-markdown li::marker { color: var(--accent); font-weight: 700; }
+.public-markdown strong { color: #245b4b; font-weight: 800; }
+.public-markdown em { color: #53665e; }
+.public-markdown a {
+  color: var(--accent-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.public-markdown blockquote {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-left: 3px solid #80b9a3;
+  border-radius: 0 10px 10px 0;
+  background: #f2f8f5;
+  color: #52645a;
+}
+.public-markdown hr { margin: 20px 0; border: 0; border-top: 1px solid var(--border); }
+.public-prize-markdown { margin-top: 2px; color: var(--accent-dark); font-size: 17px; font-weight: 500; }
+.public-prize-markdown h1,
+.public-prize-markdown h2,
+.public-prize-markdown h3 { color: var(--accent-dark); }
+.public-prize-markdown strong { color: #0f604a; }
+.public-description { margin-top: 18px; }
+@media (max-width: 600px) {
+  .public-markdown { font-size: 14px; line-height: 1.7; }
+  .public-prize-markdown { font-size: 15px; }
+}
