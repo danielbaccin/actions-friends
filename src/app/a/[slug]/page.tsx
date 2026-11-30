@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { actionResults, participants } from "@/db/schema";
 import { findPublicActionBySlug } from "@/modules/actions/actions.repository";
+import MarkdownContent from "@/components/markdown-content";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -92,9 +93,9 @@ export default async function PublicActionPage({ params }: PageProps) {
           </div>
 
           <h1>{action.name}</h1>
-          <p className="public-prize-description">{action.prizeDescription}</p>
+          <MarkdownContent className="public-prize-description public-markdown public-prize-markdown" content={action.prizeDescription} />
 
-          {action.description ? <p className="public-description">{action.description}</p> : null}
+          {action.description ? <MarkdownContent className="public-description public-markdown" content={action.description} /> : null}
 
           <section className="public-price-panel">
             <span>Valor por número</span>
