@@ -175,7 +175,15 @@ export default function SalesWorkspace({
           </div>
           {sales.length === 0 ? <div className="empty-state sales-empty"><h2>Nenhuma venda ainda</h2><p>As vendas registradas aparecerão aqui.</p></div> :
             <div className="sales-table-wrap"><table className="sales-table"><thead><tr><th>Participante</th><th>Números</th><th>Valor</th></tr></thead><tbody>
-              {sales.map((sale) => <tr key={sale.id}><td><strong>{sale.participantName}</strong><span>{sale.participantPhone || "Telefone não informado (migração histórica)"}</span></td><td><span className="sale-number-list">{sale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}</span><button className="copy-sale-numbers" type="button" onClick={() => copyNumbers(sale.numbers.map((n) => String(n).padStart(2, "0")).join(", "), sale.id)}>{copiedNumbers === sale.id ? "Copiado!" : "Copiar números"}</button></td><td>{Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td></tr>)}
+              {sales.map((sale) => <tr key={sale.id}><td><strong>{sale.participantName}</strong><span>{sale.participantPhone || "Telefone não informado (migração histórica)"}</span></td><td><span className="sale-number-list">{sale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}</span><button className="copy-sale-numbers" type="button" onClick={() => copyNumbers([
+                  `Olá, ${sale.participantName}! Seu pagamento foi confirmado para a ação "${action.name}".`,
+                  "",
+                  `Seus números: ${sale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}`,
+                  `Quantidade: ${sale.quantity}`,
+                  `Valor: ${Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`,
+                  "",
+                  "Obrigado por participar! Boa sorte!",
+                ].join("\n"), sale.id)}>{copiedNumbers === sale.id ? "Copiado!" : "Copiar mensagem WhatsApp"}</button></td><td>{Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td></tr>)}
             </tbody></table></div>}
         </section>
       </div>
