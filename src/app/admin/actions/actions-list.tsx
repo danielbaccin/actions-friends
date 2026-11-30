@@ -23,7 +23,7 @@ const statusLabels = {
   cancelled: "Cancelada",
 };
 
-export default function ActionsList({ initialActions }: { initialActions: ActionItem[] }) {
+export default function ActionsList({ initialActions, isOwner }: { initialActions: ActionItem[]; isOwner: boolean }) {
   const [actions, setActions] = useState(initialActions);
   const [filter, setFilter] = useState("all");
   const [publishingId, setPublishingId] = useState<string | null>(null);
@@ -117,6 +117,7 @@ export default function ActionsList({ initialActions }: { initialActions: Action
                       {publishingId === action.id ? "Publicando..." : "Publicar ação"}
                     </button>
                   )}
+                  {action.status === "active" && isOwner && <a className="secondary-link-button" href={`/admin/actions/${action.id}/historical-import`}>Importar registros históricos</a>}
                   {(action.status === "active" || action.status === "closed") && <a href={`/a/${action.slug}`} target="_blank" rel="noreferrer">Página pública ↗</a>}
                   <a href={`/admin/sales?actionId=${action.id}`}>Gerenciar vendas →</a>
                 </div>

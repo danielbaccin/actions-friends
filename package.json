@@ -13,7 +13,8 @@
     "db:apply:admin": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f db/migrations/0002_admin_auth.sql",
     "admin:create-owner": "tsx scripts/create-owner.ts",
     "admin:reset-password": "tsx scripts/reset-admin-password.ts",
-    "db:apply:invites": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f db/migrations/0003_admin_invites.sql"
+    "db:apply:invites": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f db/migrations/0003_admin_invites.sql",
+    "db:apply:historical-import": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f db/migrations/0004_historical_import_nullable_phone.sql"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.7",
