@@ -23,7 +23,10 @@
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "dotenv": "^16.6.1",
-    "argon2": "^0.44.0"
+    "argon2": "^0.44.0",
+    "react-markdown": "^10.1.0",
+    "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@types/node": "^22.19.1",
