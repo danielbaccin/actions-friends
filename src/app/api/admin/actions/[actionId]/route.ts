@@ -159,15 +159,12 @@ export async function DELETE(request: Request, context: RouteContext) {
       }).from(actions).where(eq(actions.id, actionId)).for("update").limit(1);
       if (!action) return { error: "Ação não encontrada.", status: 404 };
 
-      const [{ totalSales }] = await tx.select({ totalSales: count() })
-        .from(sales).where(eq(sales.actionId, actionId));
-      if (totalSales > 0) {
-        return { error: "Esta ação possui vendas registradas e não pode ser excluída. Para preservar o histórico, mantenha-a no sistema.", status: 409 };
-      }
-
+      // Owner deletion is intentionally destructive: remove all action-linked
+      // records in FK-safe order so test actions can be cleaned up completely.
       await tx.delete(actionResults).where(eq(actionResults.actionId, actionId));
       await tx.delete(actionNumbers).where(eq(actionNumbers.actionId, actionId));
       await tx.delete(auditLogs).where(eq(auditLogs.actionId, actionId));
+      await tx.delete(sales).where(eq(sales.actionId, actionId));
       await tx.delete(actions).where(eq(actions.id, actionId));
       return { data: { id: action.id, name: action.name } };
     });

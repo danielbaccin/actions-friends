@@ -64,7 +64,7 @@ export default function ActionsList({ initialActions, isOwner }: { initialAction
   }
 
   async function deleteAction(action: ActionItem) {
-    if (!window.confirm(`Excluir "${action.name}"? Essa ação só poderá ser excluída se ainda não possuir vendas registradas. Essa operação não pode ser desfeita.`)) return;
+    if (!window.confirm(`Excluir "${action.name}" e todos os seus dados? As vendas, números, resultados e registros de auditoria desta ação também serão apagados permanentemente. Essa operação não pode ser desfeita.`)) return;
     setDeletingId(action.id);
     setErrors((current) => ({ ...current, [action.id]: "" }));
     try {
