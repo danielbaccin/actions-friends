@@ -600,9 +600,13 @@ p { color: var(--muted); line-height: 1.6; }
   .sales-action-heading p {
     font-size: 12px;
   }
-  .sales-summary,
-  .sales-history {
+  .sales-summary {
     display: none;
+  }
+  .sales-history {
+    display: block;
+    margin-top: 16px;
+    padding: 16px 12px;
   }
   .sales-layout {
     display: block;
