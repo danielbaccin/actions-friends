@@ -1,6 +1,6 @@
-import { count, eq } from "drizzle-orm";
+import { count, eq, sum } from "drizzle-orm";
 import { db } from "@/db/client";
-import { actionNumbers, actions } from "@/db/schema";
+import { actionNumbers, actions, sales } from "@/db/schema";
 
 export async function listAdminActions() {
   const rows = await db
@@ -29,11 +29,17 @@ export async function listAdminActions() {
     .from(actionNumbers)
     .groupBy(actionNumbers.actionId);
 
+  const totals = await db.select({
+    actionId: sales.actionId,
+    confirmedTotal: sum(sales.totalAmount),
+  }).from(sales).where(eq(sales.status, "confirmed")).groupBy(sales.actionId);
   const statsByAction = new Map(stats.map((item) => [item.actionId, item.total]));
+  const totalsByAction = new Map(totals.map((item) => [item.actionId, Number(item.confirmedTotal ?? 0)]));
 
   return rows.map((action) => ({
     ...action,
     numberCount: statsByAction.get(action.id) ?? 0,
+    confirmedTotal: totalsByAction.get(action.id) ?? 0,
   }));
 }
 
