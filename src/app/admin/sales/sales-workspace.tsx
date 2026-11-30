@@ -35,6 +35,7 @@ export default function SalesWorkspace({
   const [publishedResult, setPublishedResult] = useState(initialResult);
   const [operationError, setOperationError] = useState("");
   const [operationLoading, setOperationLoading] = useState(false);
+  const [copiedNumbers, setCopiedNumbers] = useState<string | null>(null);
 
   const total = useMemo(() => Number(action.unitPrice) * Math.max(0, Number(quantity) || 0), [action.unitPrice, quantity]);
   const confirmedTotal = sales.filter((sale) => sale.status === "confirmed")
@@ -84,6 +85,23 @@ export default function SalesWorkspace({
   async function copyMessage() {
     if (message) await navigator.clipboard.writeText(message);
   }
+
+  async function copyNumbers(text: string, key: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedNumbers(key);
+      window.setTimeout(() => setCopiedNumbers((current) => current === key ? null : current), 1800);
+    } catch {
+      setOperationError("Não foi possível copiar. Verifique a permissão de área de transferência do navegador.");
+    }
+  }
+
+  const allConfirmedNumbers = sales
+    .filter((sale) => sale.status === "confirmed")
+    .flatMap((sale) => sale.numbers)
+    .sort((a, b) => a - b)
+    .map((number) => String(number).padStart(2, "0"))
+    .join(", ");
 
   async function runOperation(payload: Record<string, unknown>) {
     setOperationLoading(true);
@@ -151,10 +169,13 @@ export default function SalesWorkspace({
           <p className="form-footnote">A venda e a atribuição dos números são gravadas juntas em uma transação.</p>
         </form>
         <section className="sales-history">
-          <div className="sales-history-heading"><div><h2>Vendas da ação</h2><p>Registros mais recentes primeiro</p></div></div>
+          <div className="sales-history-heading">
+            <div><h2>Vendas da ação</h2><p>Registros mais recentes primeiro</p></div>
+            {allConfirmedNumbers && <button className="secondary-link-button copy-numbers-button" type="button" onClick={() => copyNumbers(allConfirmedNumbers, "all")}>{copiedNumbers === "all" ? "Copiado!" : "Copiar todos os números"}</button>}
+          </div>
           {sales.length === 0 ? <div className="empty-state sales-empty"><h2>Nenhuma venda ainda</h2><p>As vendas registradas aparecerão aqui.</p></div> :
             <div className="sales-table-wrap"><table className="sales-table"><thead><tr><th>Participante</th><th>Números</th><th>Valor</th></tr></thead><tbody>
-              {sales.map((sale) => <tr key={sale.id}><td><strong>{sale.participantName}</strong><span>{sale.participantPhone || "Telefone não informado (migração histórica)"}</span></td><td>{sale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}</td><td>{Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td></tr>)}
+              {sales.map((sale) => <tr key={sale.id}><td><strong>{sale.participantName}</strong><span>{sale.participantPhone || "Telefone não informado (migração histórica)"}</span></td><td><span className="sale-number-list">{sale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}</span><button className="copy-sale-numbers" type="button" onClick={() => copyNumbers(sale.numbers.map((n) => String(n).padStart(2, "0")).join(", "), sale.id)}>{copiedNumbers === sale.id ? "Copiado!" : "Copiar números"}</button></td><td>{Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td></tr>)}
             </tbody></table></div>}
         </section>
       </div>
