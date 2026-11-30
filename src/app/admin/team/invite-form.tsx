@@ -3,9 +3,9 @@
 import { FormEvent, useState } from "react";
 
 export default function InviteForm() {
-  const [name, setName] = useState("Luiza");
-  const [email, setEmail] = useState("lulu.lcap@gmail.com");
-  const [role, setRole] = useState<"owner" | "admin">("owner");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<"owner" | "admin">("admin");
   const [inviteUrl, setInviteUrl] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
   const [error, setError] = useState("");
