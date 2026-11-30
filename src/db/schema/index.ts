@@ -9,7 +9,6 @@ import {
   text,
   timestamp,
   unique,
-  uniqueIndex,
   uuid,
   varchar,
   numeric,
@@ -47,8 +46,7 @@ export const participants = pgTable("participants", {
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 }, (table) => [
-  uniqueIndex("participants_phone_normalized_unique").on(table.phoneNormalized)
-    .where(sql`${table.phoneNormalized} IS NOT NULL`),
+  unique("participants_phone_normalized_unique").on(table.phoneNormalized),
 ]);
 
 export const sales = pgTable("sales", {
