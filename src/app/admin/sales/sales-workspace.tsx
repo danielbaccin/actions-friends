@@ -17,9 +17,9 @@ type PublishedResult = {
 };
 
 export default function SalesWorkspace({
-  action, initialSales, initialResult,
+  action, isOwner, initialSales, initialResult,
 }: {
-  action: ActionInfo; initialSales: SaleItem[]; initialResult: PublishedResult | null;
+  action: ActionInfo; isOwner: boolean; initialSales: SaleItem[]; initialResult: PublishedResult | null;
 }) {
   const router = useRouter();
   const [sales, setSales] = useState(initialSales);
@@ -58,7 +58,7 @@ export default function SalesWorkspace({
       const item: SaleItem = {
         id: created.saleId, quantity: created.quantity,
         totalAmount: created.totalAmount, status: "confirmed",
-        createdAt: created.confirmedAt, participantName: name,
+        createdAt: created.createdAt, participantName: name,
         participantPhone: phone, numbers: created.numbers,
       };
       setSales((current) => [item, ...current]);
@@ -84,6 +84,30 @@ export default function SalesWorkspace({
 
   async function copyMessage() {
     if (message) await navigator.clipboard.writeText(message);
+  }
+
+  async function deleteSale(sale: SaleItem) {
+    const numbers = sale.numbers.map((number) => String(number).padStart(2, "0")).join(", ");
+        if (!window.confirm([`Excluir definitivamente a venda de ${sale.participantName}?`, "", `Números: ${numbers}`, `Valor: ${Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`, "", "Os números voltarão a ficar disponíveis. Esta operação ficará registrada na auditoria."].join("\n"))) return;
+    setOperationLoading(true);
+    setOperationError("");
+    try {
+      const response = await fetch(`/api/admin/sales/${sale.id}`, {
+        method: "DELETE", credentials: "same-origin",
+      });
+      const body = await response.json();
+      if (!response.ok) {
+        setOperationError(body.error || "Não foi possível excluir a venda.");
+        return;
+      }
+      setSales((current) => current.filter((item) => item.id !== sale.id));
+      if (lastSale?.id === sale.id) setLastSale(null);
+      router.refresh();
+    } catch {
+      setOperationError("Não foi possível conectar ao servidor.");
+    } finally {
+      setOperationLoading(false);
+    }
   }
 
   async function copyNumbers(text: string, key: string) {
@@ -127,7 +151,7 @@ export default function SalesWorkspace({
   }
 
   async function closeAction() {
-    if (!window.confirm("Deseja encerrar esta ação e realizar o sorteio agora? Será escolhido aleatoriamente um dos números vendidos e confirmados. Esta operação não pode ser desfeita.")) return;
+    if (!window.confirm(`Deseja encerrar a ação "${action.name}" e realizar o sorteio? Esta operação não poderá ser desfeita.`)) return;
     const result = await runOperation({ operation: "close" });
     if (result) {
       setStatus("closed");
@@ -174,8 +198,8 @@ export default function SalesWorkspace({
             {allConfirmedNumbers && <button className="secondary-link-button copy-numbers-button" type="button" onClick={() => copyNumbers(allConfirmedNumbers, "all")}>{copiedNumbers === "all" ? "Copiado!" : "Copiar todos os números"}</button>}
           </div>
           {sales.length === 0 ? <div className="empty-state sales-empty"><h2>Nenhuma venda ainda</h2><p>As vendas registradas aparecerão aqui.</p></div> :
-            <div className="sales-table-wrap"><table className="sales-table"><thead><tr><th>Participante</th><th>Números</th><th>Valor</th></tr></thead><tbody>
-              {sales.map((sale) => <tr key={sale.id}><td><strong>{sale.participantName}</strong><span>{sale.participantPhone || "Telefone não informado (migração histórica)"}</span></td><td><span className="sale-number-list">{sale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}</span><button className="copy-sale-numbers" type="button" onClick={() => copyNumbers([
+            <div className="sales-table-wrap"><table className="sales-table"><thead><tr><th>Participante</th><th>Data de criação</th><th>Números</th><th>Valor</th>{isOwner && status === "active" && <th>Ações</th>}</tr></thead><tbody>
+              {sales.map((sale) => <tr key={sale.id}><td><strong>{sale.participantName}</strong><span>{sale.participantPhone || "Telefone não informado (migração histórica)"}</span></td><td><span>{new Date(sale.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span></td><td><span className="sale-number-list">{sale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}</span><button className="copy-sale-numbers" type="button" onClick={() => copyNumbers([
                   `Olá, ${sale.participantName}! Seu pagamento foi confirmado para a ação "${action.name}".`,
                   "",
                   `Seus números: ${sale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}`,
@@ -183,7 +207,7 @@ export default function SalesWorkspace({
                   `Valor: ${Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`,
                   "",
                   "Obrigado por participar! Boa sorte!",
-                ].join("\n"), sale.id)}>{copiedNumbers === sale.id ? "Copiado!" : "Copiar mensagem WhatsApp"}</button></td><td>{Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td></tr>)}
+                ].join("\n"), sale.id)}>{copiedNumbers === sale.id ? "Copiado!" : "Copiar mensagem WhatsApp"}</button></td><td>{Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td>{isOwner && status === "active" && <td><button className="delete-sale-button" type="button" disabled={operationLoading} onClick={() => deleteSale(sale)}>Excluir</button></td>}</tr>)}
             </tbody></table></div>}
         </section>
       </div>

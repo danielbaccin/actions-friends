@@ -70,6 +70,7 @@ export default async function AdminSalesPage({ searchParams }: Props) {
         </header>
         <SalesWorkspace
           action={action}
+          isOwner={admin.role === "owner"}
           initialSales={sales.map((sale) => ({...sale, createdAt: sale.createdAt.toISOString()}))}
           initialResult={result}
         />

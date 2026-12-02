@@ -134,6 +134,7 @@ export async function registerConfirmedSale(input: RegisterConfirmedSaleInput) {
       .returning({
         id: sales.id,
         totalAmount: sales.totalAmount,
+        createdAt: sales.createdAt,
         confirmedAt: sales.confirmedAt,
       });
 
@@ -162,6 +163,7 @@ export async function registerConfirmedSale(input: RegisterConfirmedSaleInput) {
       quantity: input.quantity,
       totalAmount,
       numbers: availableNumbers.map((item) => item.number),
+      createdAt: sale.createdAt,
       confirmedAt: sale.confirmedAt,
     };
   });
