@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { actionNumbers, actions, auditLogs, sales } from "@/db/schema";
+import { actionNumbers, actions, auditLogs, participants, sales } from "@/db/schema";
 import { getCurrentAdmin } from "@/modules/auth/auth.service";
 
 export const runtime = "nodejs";
@@ -58,12 +58,12 @@ export async function DELETE(request: Request, context: RouteContext) {
       const [sale] = await tx.select({
         id: sales.id,
         participantId: sales.participantId,
-        participantName: (await import("@/db/schema")).participants.name,
+        participantName: participants.name,
         quantity: sales.quantity,
         totalAmount: sales.totalAmount,
         status: sales.status,
       }).from(sales)
-        .innerJoin((await import("@/db/schema")).participants, eq(sales.participantId, (await import("@/db/schema")).participants.id))
+        .innerJoin(participants, eq(sales.participantId, participants.id))
         .where(and(eq(sales.id, saleId), eq(sales.actionId, action.id)))
         .for("update")
         .limit(1);
