@@ -88,7 +88,7 @@ export default function SalesWorkspace({
 
   async function deleteSale(sale: SaleItem) {
     const numbers = sale.numbers.map((number) => String(number).padStart(2, "0")).join(", ");
-    if (!window.confirm(`Excluir definitivamente a venda de ${sale.participantName}?\n\nNúmeros: ${numbers}\nValor: ${Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}\\n\\nOs números voltarão a ficar disponíveis. Esta operação ficará registrada na auditoria.`)) return;
+    if (!window.confirm([`Excluir definitivamente a venda de ${sale.participantName}?`, "", `Números: ${numbers}`, `Valor: ${Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`, "", "Os números voltarão a ficar disponíveis. Esta operação ficará registrada na auditoria."].join("\n"))) return;
     setOperationLoading(true);
     setOperationError("");
     try {
@@ -151,7 +151,7 @@ export default function SalesWorkspace({
   }
 
   async function closeAction() {
-    if (!window.confirm("Deseja encerrar esta ação e realizar o sorteio agora? Será escolhido aleatoriamente um dos números vendidos e confirmados. Esta operação não pode ser desfeita.")) return;
+    if (!window.confirm([`Excluir definitivamente a venda de ${sale.participantName}?`, "", `Números: ${numbers}`, `Valor: ${Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`, "", "Os números voltarão a ficar disponíveis. Esta operação ficará registrada na auditoria."].join("\n"))) return;
     const result = await runOperation({ operation: "close" });
     if (result) {
       setStatus("closed");
