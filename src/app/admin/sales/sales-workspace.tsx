@@ -88,7 +88,7 @@ export default function SalesWorkspace({
 
   async function deleteSale(sale: SaleItem) {
     const numbers = sale.numbers.map((number) => String(number).padStart(2, "0")).join(", ");
-    if (!window.confirm([`Excluir definitivamente a venda de ${sale.participantName}?`, "", `Números: ${numbers}`, `Valor: ${Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`, "", "Os números voltarão a ficar disponíveis. Esta operação ficará registrada na auditoria."].join("\n"))) return;
+    if (!window.confirm(`Deseja encerrar a ação "${action.name}" e realizar o sorteio? Esta operação não poderá ser desfeita.`)) return;
     setOperationLoading(true);
     setOperationError("");
     try {
