@@ -58,7 +58,7 @@ export default function SalesWorkspace({
       const item: SaleItem = {
         id: created.saleId, quantity: created.quantity,
         totalAmount: created.totalAmount, status: "confirmed",
-        createdAt: created.confirmedAt, participantName: name,
+        createdAt: created.createdAt, participantName: name,
         participantPhone: phone, numbers: created.numbers,
       };
       setSales((current) => [item, ...current]);
@@ -88,7 +88,7 @@ export default function SalesWorkspace({
 
   async function deleteSale(sale: SaleItem) {
     const numbers = sale.numbers.map((number) => String(number).padStart(2, "0")).join(", ");
-    if (!window.confirm(`Excluir definitivamente a venda de ${sale.participantName}?\\n\\nNúmeros: ${numbers}\\nValor: ${Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}\\n\\nOs números voltarão a ficar disponíveis. Esta operação ficará registrada na auditoria.`)) return;
+    if (!window.confirm(`Excluir definitivamente a venda de ${sale.participantName}?\n\nNúmeros: ${numbers}\nValor: ${Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}\\n\\nOs números voltarão a ficar disponíveis. Esta operação ficará registrada na auditoria.`)) return;
     setOperationLoading(true);
     setOperationError("");
     try {
@@ -198,7 +198,7 @@ export default function SalesWorkspace({
             {allConfirmedNumbers && <button className="secondary-link-button copy-numbers-button" type="button" onClick={() => copyNumbers(allConfirmedNumbers, "all")}>{copiedNumbers === "all" ? "Copiado!" : "Copiar todos os números"}</button>}
           </div>
           {sales.length === 0 ? <div className="empty-state sales-empty"><h2>Nenhuma venda ainda</h2><p>As vendas registradas aparecerão aqui.</p></div> :
-            <div className="sales-table-wrap"><table className="sales-table"><thead><tr><th>Participante</th><th>Data de criação</th><th>Números</th><th>Valor</th>{isOwner && <th>Ações</th>}</tr></thead><tbody>
+            <div className="sales-table-wrap"><table className="sales-table"><thead><tr><th>Participante</th><th>Data de criação</th><th>Números</th><th>Valor</th>{isOwner && status === "active" && <th>Ações</th>}</tr></thead><tbody>
               {sales.map((sale) => <tr key={sale.id}><td><strong>{sale.participantName}</strong><span>{sale.participantPhone || "Telefone não informado (migração histórica)"}</span></td><td><span>{new Date(sale.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span></td><td><span className="sale-number-list">{sale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}</span><button className="copy-sale-numbers" type="button" onClick={() => copyNumbers([
                   `Olá, ${sale.participantName}! Seu pagamento foi confirmado para a ação "${action.name}".`,
                   "",
@@ -207,11 +207,10 @@ export default function SalesWorkspace({
                   `Valor: ${Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`,
                   "",
                   "Obrigado por participar! Boa sorte!",
-                ].join("\n"), sale.id)}>{copiedNumbers === sale.id ? "Copiado!" : "Copiar mensagem WhatsApp"}</button></td><td>{Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td>{isOwner && <td><button className="delete-sale-button" type="button" disabled={operationLoading || status !== "active"} onClick={() => deleteSale(sale)}>Excluir</button></td>}</tr>)}
+                ].join("\n"), sale.id)}>{copiedNumbers === sale.id ? "Copiado!" : "Copiar mensagem WhatsApp"}</button></td><td>{Number(sale.totalAmount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td>{isOwner && status === "active" && <td><button className="delete-sale-button" type="button" disabled={operationLoading} onClick={() => deleteSale(sale)}>Excluir</button></td>}</tr>)}
             </tbody></table></div>}
         </section>
       </div>
-      {operationError && <p className="form-error" role="alert">{operationError}</p>}
       {lastSale && <div className="sale-success-panel" role="status">
         <div><strong>Venda registrada com sucesso!</strong><p>Números atribuídos: {lastSale.numbers.map((n) => String(n).padStart(2, "0")).join(", ")}</p></div>
         <button className="secondary-link-button" type="button" onClick={copyMessage}>Copiar mensagem para WhatsApp</button>
