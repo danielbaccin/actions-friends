@@ -1129,3 +1129,18 @@ p { color: var(--muted); line-height: 1.6; }
   .public-markdown { font-size: 14px; line-height: 1.7; }
   .public-prize-markdown { font-size: 15px; }
 }
+
+
+/* Owner-only sale deletion */
+.delete-sale-button {
+  padding: 6px 9px;
+  border: 1px solid #f0c8c5;
+  border-radius: 7px;
+  background: #fff;
+  color: #a13e37;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.delete-sale-button:hover { background: #fff6f5; }
+.delete-sale-button:disabled { opacity: .5; cursor: not-allowed; }
