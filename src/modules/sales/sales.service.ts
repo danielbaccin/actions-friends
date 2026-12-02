@@ -163,6 +163,7 @@ export async function registerConfirmedSale(input: RegisterConfirmedSaleInput) {
       quantity: input.quantity,
       totalAmount,
       numbers: availableNumbers.map((item) => item.number),
+      createdAt: sale.createdAt,
       confirmedAt: sale.confirmedAt,
     };
   });
