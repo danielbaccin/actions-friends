@@ -134,6 +134,7 @@ export async function registerConfirmedSale(input: RegisterConfirmedSaleInput) {
       .returning({
         id: sales.id,
         totalAmount: sales.totalAmount,
+        createdAt: sales.createdAt,
         confirmedAt: sales.confirmedAt,
       });
 
