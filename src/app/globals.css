@@ -1144,3 +1144,66 @@ p { color: var(--muted); line-height: 1.6; }
 }
 .delete-sale-button:hover { background: #fff6f5; }
 .delete-sale-button:disabled { opacity: .5; cursor: not-allowed; }
+
+
+/* Sales progress in the admin dashboard */
+.action-progress-chart {
+  display: grid;
+  gap: 24px;
+  margin-top: 24px;
+}
+.action-progress-row {
+  display: grid;
+  gap: 9px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.action-progress-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.action-progress-heading,
+.action-progress-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.action-progress-heading strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+.action-progress-heading > span {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.action-progress-heading > span b {
+  margin-left: 8px;
+  color: var(--accent-dark);
+}
+.action-progress-row .public-progress-track {
+  margin: 0;
+  height: 9px;
+}
+.action-progress-stats {
+  color: var(--muted);
+  font-size: 11px;
+}
+.action-progress-stats strong {
+  color: var(--foreground);
+}
+@media (max-width: 700px) {
+  .action-progress-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .action-progress-stats {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 7px 14px;
+  }
+}

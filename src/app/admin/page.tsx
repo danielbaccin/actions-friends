@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { and, count, eq, sum } from "drizzle-orm";
+import { and, count, eq, sql, sum } from "drizzle-orm";
 import { db } from "@/db/client";
-import { actions, sales } from "@/db/schema";
+import { actionNumbers, actions, sales } from "@/db/schema";
 import { getCurrentAdmin } from "@/modules/auth/auth.service";
 import LogoutButton from "./logout-button";
 
@@ -13,7 +13,7 @@ export default async function AdminDashboardPage() {
   const admin = await getCurrentAdmin();
   if (!admin) redirect("/login");
 
-  const [[{ totalActions }], [{ activeActions }], [{ confirmedSales }], [{ revenue }], activeActionRevenue] =
+  const [[{ totalActions }], [{ activeActions }], [{ confirmedSales }], [{ revenue }], activeActionRevenue, activeActionProgress] =
     await Promise.all([
       db.select({ totalActions: count() }).from(actions),
       db.select({ activeActions: count() }).from(actions).where(eq(actions.status, "active")),
@@ -31,9 +31,19 @@ export default async function AdminDashboardPage() {
         .where(eq(actions.status, "active"))
         .groupBy(actions.id, actions.name)
         .orderBy(actions.name),
+      db.select({
+        id: actions.id,
+        name: actions.name,
+        total: count(actionNumbers.id),
+        sold: sql<number>`count(${actionNumbers.id}) FILTER (WHERE ${actionNumbers.status} = 'sold')`.mapWith(Number),
+        available: sql<number>`count(${actionNumbers.id}) FILTER (WHERE ${actionNumbers.status} = 'available')`.mapWith(Number),
+      }).from(actions)
+        .leftJoin(actionNumbers, eq(actionNumbers.actionId, actions.id))
+        .where(eq(actions.status, "active"))
+        .groupBy(actions.id, actions.name)
+        .orderBy(actions.name),
     ]);
 
-  const maxRevenue = Math.max(1, ...activeActionRevenue.map((item) => Number(item.revenue ?? 0)));
   const firstName = admin.name.split(" ")[0];
 
   return (
@@ -84,19 +94,35 @@ export default async function AdminDashboardPage() {
 
         <section className="dashboard-performance">
           <div className="dashboard-section-heading">
-            <div><p className="eyebrow">ACOMPANHAMENTO</p><h2>Desempenho das ações ativas</h2><p>Valor de pagamentos confirmados por ação</p></div>
+            <div><p className="eyebrow">ACOMPANHAMENTO</p><h2>Progresso das ações ativas</h2><p>Números vendidos e disponíveis por ação</p></div>
             <a href="/admin/actions">Ver ações</a>
           </div>
-          {activeActionRevenue.length === 0 ? (
-            <div className="dashboard-chart-empty">Quando houver ações ativas, o desempenho aparecerá aqui.</div>
+          {activeActionProgress.length === 0 ? (
+            <div className="dashboard-chart-empty">Quando houver ações ativas, o acompanhamento aparecerá aqui.</div>
           ) : (
-            <div className="action-revenue-chart">
-              {activeActionRevenue.map((item) => {
-                const value = Number(item.revenue ?? 0);
-                return <div className="action-revenue-row" key={item.id}>
-                  <div className="action-revenue-label"><strong>{item.name}</strong><span>{value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span></div>
-                  <div className="action-revenue-track"><div className="action-revenue-bar" style={{ width: `${(value / maxRevenue) * 100}%` }} /></div>
-                </div>;
+            <div className="action-progress-chart">
+              {activeActionProgress.map((item) => {
+                const total = Number(item.total);
+                const sold = Number(item.sold);
+                const available = Number(item.available);
+                const soldPercent = total > 0 ? Math.min(100, Math.round((sold / total) * 100)) : 0;
+                const revenueValue = Number(activeActionRevenue.find((revenueItem) => revenueItem.id === item.id)?.revenue ?? 0);
+                return (
+                  <div className="action-progress-row" key={item.id}>
+                    <div className="action-progress-heading">
+                      <strong>{item.name}</strong>
+                      <span>{sold} de {total} <b>{soldPercent}% vendidos</b></span>
+                    </div>
+                    <div className="public-progress-track" role="progressbar" aria-label={`Números vendidos da ação ${item.name}`} aria-valuemin={0} aria-valuemax={total} aria-valuenow={sold}>
+                      <div className="public-progress-value" style={{ width: `${soldPercent}%` }} />
+                    </div>
+                    <div className="action-progress-stats">
+                      <span><strong>{available}</strong> disponíveis</span>
+                      <span><strong>{sold}</strong> vendidos</span>
+                      <span>Confirmado: <strong>{revenueValue.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong></span>
+                    </div>
+                  </div>
+                );
               })}
             </div>
           )}
