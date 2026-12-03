@@ -117,7 +117,7 @@ export default function ActionsList({ initialActions, isOwner }: { initialAction
                 <span className={`status-pill status-${action.status}`}>{statusLabels[action.status]}</span>
                 <span className="action-number-range">{action.startNumber}–{action.endNumber}</span>
               </div>
-              <h3>{action.name}</h3>
+              <h3><a className="action-card-detail-link" href={`/admin/actions/${action.id}`}>{action.name}</a></h3>
               <p className="action-prize">{action.prizeDescription}</p>
               <div className="action-card-meta action-card-financial">
                 <span>{action.numberCount} números gerados</span>
