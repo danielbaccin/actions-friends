@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 
 type ActionItem = {
   id: string;
@@ -107,7 +108,7 @@ export default function ActionsList({ initialActions, isOwner }: { initialAction
           <p>{actions.length === 0
             ? "Cadastre uma ação para configurar o prêmio, os números e as informações de pagamento."
             : "Não há ações com essa situação."}</p>
-          {actions.length === 0 && <a className="primary-link-button" href="/admin/actions/new">Criar primeira ação</a>}
+          {actions.length === 0 && <Link className="primary-link-button" href="/admin/actions/new">Criar primeira ação</Link>}
         </div>
       ) : (
         <div className="actions-grid">
@@ -117,7 +118,7 @@ export default function ActionsList({ initialActions, isOwner }: { initialAction
                 <span className={`status-pill status-${action.status}`}>{statusLabels[action.status]}</span>
                 <span className="action-number-range">{action.startNumber}–{action.endNumber}</span>
               </div>
-              <h3><a className="action-card-detail-link" href={`/admin/actions/${action.id}`}>{action.name}</a></h3>
+              <h3><Link className="action-card-detail-link" href={`/admin/actions/${action.id}`}>{action.name}</Link></h3>
               <p className="action-prize">{action.prizeDescription}</p>
               <div className="action-card-meta action-card-financial">
                 <span>{action.numberCount} números gerados</span>
