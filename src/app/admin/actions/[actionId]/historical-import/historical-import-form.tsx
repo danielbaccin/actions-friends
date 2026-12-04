@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useMemo, useState } from "react";
 
 type Action = { id: string; name: string; startNumber: number; endNumber: number; unitPrice: string };
@@ -81,7 +83,7 @@ export default function HistoricalImportForm({ action }: { action: Action }) {
         {error && <p className="form-error" role="alert">{error}</p>}
         {success && <p className="form-success" role="status">{success}</p>}
         <div className="form-actions">
-          <a className="secondary-link-button" href="/admin/actions">Cancelar</a>
+          <Link className="secondary-link-button" href="/admin/actions">Cancelar</Link>
           <button className="primary-link-button" type="button" onClick={submit} disabled={busy || !parsed || !!success}>
             {busy ? "Importando..." : "Confirmar importação"}
           </button>

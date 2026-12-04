@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -28,17 +29,17 @@ export default async function HistoricalImportPage({ params }: Props) {
   return (
     <main className="admin-shell">
       <aside className="sidebar">
-        <a className="sidebar-brand" href="/admin"><span className="brand-mark brand-mark-small">AF</span><span>Actions Friends</span></a>
+        <Link className="sidebar-brand" href="/admin"><span className="brand-mark brand-mark-small">AF</span><span>Actions Friends</span></Link>
         <p className="sidebar-label">MENU PRINCIPAL</p>
-        <a className="nav-link" href="/admin">Visão geral</a>
-        <a className="nav-link nav-link-active" href="/admin/actions">Ações</a>
-        <a className="nav-link" href="/admin/team">Equipe</a>
+        <Link className="nav-link" href="/admin">Visão geral</Link>
+        <Link className="nav-link nav-link-active" href="/admin/actions">Ações</Link>
+        <Link className="nav-link" href="/admin/team">Equipe</Link>
         <div className="sidebar-bottom"><div className="profile-avatar">{admin.name.slice(0,1).toUpperCase()}</div><div className="profile-copy"><strong>{admin.name}</strong><span>Owner</span></div></div>
       </aside>
       <section className="dashboard-content">
         <header className="dashboard-header">
           <div><p className="eyebrow">ACESSO EXCLUSIVO DO OWNER</p><h1>Importar registros históricos</h1><p>{action.name}</p></div>
-          <a className="secondary-link-button" href="/admin/actions">Voltar</a>
+          <Link className="secondary-link-button" href="/admin/actions">Voltar</Link>
         </header>
         <HistoricalImportForm action={action} />
       </section>

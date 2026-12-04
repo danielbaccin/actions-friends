@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -115,7 +117,7 @@ export default function ActionForm({ initialAction }: { initialAction?: InitialA
 
       {!isDraft && <p className="form-calculation">Ação ativa: a faixa de números e o preço estão bloqueados para preservar as vendas existentes. As demais informações podem ser atualizadas.</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
-      <div className="form-actions"><a className="secondary-link-button" href="/admin/actions">Cancelar</a><button className="primary-link-button" type="submit" disabled={loading}>{loading ? "Salvando..." : isEditing ? "Salvar alterações" : "Salvar ação"}</button></div>
+      <div className="form-actions"><Link className="secondary-link-button" href="/admin/actions">Cancelar</Link><button className="primary-link-button" type="submit" disabled={loading}>{loading ? "Salvando..." : isEditing ? "Salvar alterações" : "Salvar ação"}</button></div>
       <p className="form-footnote">{isEditing ? "As alterações serão registradas no histórico da ação." : "Ao salvar, o sistema gera automaticamente todos os números da faixa informada. A criação de uma ação ativa a torna visível na consulta pública."}</p>
     </form>
   );

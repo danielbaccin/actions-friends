@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/modules/auth/auth.service";
@@ -14,14 +15,14 @@ export default async function AdminTeamPage() {
   return (
     <main className="admin-shell">
       <aside className="sidebar">
-        <a className="sidebar-brand" href="/admin">
+        <Link className="sidebar-brand" href="/admin">
           <span className="brand-mark brand-mark-small">AF</span>
           <span>Actions Friends</span>
-        </a>
+        </Link>
         <p className="sidebar-label">MENU PRINCIPAL</p>
-        <a className="nav-link" href="/admin">Visão geral</a>
-        <a className="nav-link" href="/admin/actions">Ações</a>
-        <a className="nav-link nav-link-active" href="/admin/team">Equipe</a>
+        <Link className="nav-link" href="/admin">Visão geral</Link>
+        <Link className="nav-link" href="/admin/actions">Ações</Link>
+        <Link className="nav-link nav-link-active" href="/admin/team">Equipe</Link>
         <div className="sidebar-bottom">
           <div className="profile-avatar">{admin.name.slice(0, 1).toUpperCase()}</div>
           <div className="profile-copy">
@@ -39,7 +40,7 @@ export default async function AdminTeamPage() {
             <p className="eyebrow">ADMINISTRAÇÃO</p>
             <h1>Equipe</h1>
           </div>
-          <a className="secondary-link-button" href="/admin">Voltar ao painel</a>
+          <Link className="secondary-link-button" href="/admin">Voltar ao painel</Link>
         </header>
         <section className="next-step-panel">
           <div>
