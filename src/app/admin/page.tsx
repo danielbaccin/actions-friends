@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { and, count, eq, sql, sum } from "drizzle-orm";
@@ -49,19 +50,19 @@ export default async function AdminDashboardPage() {
   return (
     <main className="admin-shell">
       <aside className="sidebar">
-        <a className="sidebar-brand" href="/admin"><span className="brand-mark brand-mark-small">AF</span><span>Actions Friends</span></a>
+        <Link className="sidebar-brand" href="/admin"><span className="brand-mark brand-mark-small">AF</span><span>Actions Friends</span></Link>
         <details className="mobile-sidebar-menu">
           <summary><span className="mobile-menu-icon" aria-hidden="true">☰</span> Menu</summary>
           <nav aria-label="Navegação principal">
-            <a className="nav-link" href="/admin">Visão geral</a>
-            <a className="nav-link" href="/admin/actions">Ações</a>
-            {admin.role === "owner" && <a className="nav-link" href="/admin/team">Equipe</a>}
+            <Link className="nav-link" href="/admin">Visão geral</Link>
+            <Link className="nav-link" href="/admin/actions">Ações</Link>
+            {admin.role === "owner" && <Link className="nav-link" href="/admin/team">Equipe</Link>}
           </nav>
         </details>
         <p className="sidebar-label">MENU PRINCIPAL</p>
-        <a className="nav-link nav-link-active" href="/admin">Visão geral</a>
-        <a className="nav-link" href="/admin/actions">Ações</a>
-        {admin.role === "owner" && <a className="nav-link" href="/admin/team">Equipe</a>}
+        <Link className="nav-link nav-link-active" href="/admin">Visão geral</Link>
+        <Link className="nav-link" href="/admin/actions">Ações</Link>
+        {admin.role === "owner" && <Link className="nav-link" href="/admin/team">Equipe</Link>}
         <a className="nav-link nav-link-disabled" href="#vendas" aria-disabled="true">Vendas <span>Em breve</span></a>
         <div className="sidebar-bottom">
           <div className="profile-avatar">{admin.name.slice(0, 1).toUpperCase()}</div>
@@ -95,7 +96,7 @@ export default async function AdminDashboardPage() {
         <section className="dashboard-performance">
           <div className="dashboard-section-heading">
             <div><p className="eyebrow">ACOMPANHAMENTO</p><h2>Progresso das ações ativas</h2><p>Números vendidos e disponíveis por ação</p></div>
-            <a href="/admin/actions">Ver ações</a>
+            <Link href="/admin/actions">Ver ações</Link>
           </div>
           {activeActionProgress.length === 0 ? (
             <div className="dashboard-chart-empty">Quando houver ações ativas, o acompanhamento aparecerá aqui.</div>
