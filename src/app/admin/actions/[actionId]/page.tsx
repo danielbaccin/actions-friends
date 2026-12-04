@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { and, count, eq, sql, sum } from "drizzle-orm";
@@ -48,16 +49,16 @@ export default async function AdminActionDetailPage({ params }: Props) {
   return (
     <main className="admin-shell">
       <aside className="sidebar">
-        <a className="sidebar-brand" href="/admin">
+        <Link className="sidebar-brand" href="/admin">
           <span className="brand-mark brand-mark-small">AF</span>
           <span>Actions Friends</span>
-        </a>
+        </Link>
         <details className="mobile-sidebar-menu">
           <summary><span className="mobile-menu-icon" aria-hidden="true">☰</span> Menu</summary>
           <nav aria-label="Navegação principal">
-            <a className="nav-link" href="/admin">Visão geral</a>
-            <a className="nav-link nav-link-active" href="/admin/actions">Ações</a>
-            {admin.role === "owner" && <a className="nav-link" href="/admin/team">Equipe</a>}
+            <Link className="nav-link" href="/admin">Visão geral</Link>
+            <Link className="nav-link nav-link-active" href="/admin/actions">Ações</Link>
+            {admin.role === "owner" && <Link className="nav-link" href="/admin/team">Equipe</Link>}
           </nav>
         </details>
         <p className="sidebar-label">MENU PRINCIPAL</p>
@@ -83,7 +84,7 @@ export default async function AdminActionDetailPage({ params }: Props) {
             <p className="eyebrow">GESTÃO DE AÇÕES</p>
             <h1>Detalhes da ação</h1>
           </div>
-          <a className="secondary-link-button" href="/admin/actions">Voltar para ações</a>
+          <Link className="secondary-link-button" href="/admin/actions">Voltar para ações</Link>
         </header>
 
         <section className="action-detail-heading">
@@ -97,12 +98,12 @@ export default async function AdminActionDetailPage({ params }: Props) {
           </div>
           <div className="action-detail-actions">
             {(action.status === "draft" || action.status === "active") && (
-              <a className="primary-link-button" href={`/admin/actions/${action.id}/edit`}>Editar ação</a>
+              <Link className="primary-link-button" href={`/admin/actions/${action.id}/edit`}>Editar ação</Link>
             )}
             {(action.status === "active" || action.status === "closed") && (
               <a className="secondary-link-button" href={`/a/${action.slug}`} target="_blank" rel="noreferrer">Página pública ↗</a>
             )}
-            <a className="secondary-link-button" href={`/admin/sales?actionId=${action.id}`}>Consultar vendas</a>
+            <Link className="secondary-link-button" href={`/admin/sales?actionId=${action.id}`}>Consultar vendas</Link>
           </div>
         </section>
 
