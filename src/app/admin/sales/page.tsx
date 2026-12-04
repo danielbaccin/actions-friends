@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -46,18 +47,18 @@ export default async function AdminSalesPage({ searchParams }: Props) {
   return (
     <main className="admin-shell">
       <aside className="sidebar">
-        <a className="sidebar-brand" href="/admin"><span className="brand-mark brand-mark-small">AF</span><span>Actions Friends</span></a>
+        <Link className="sidebar-brand" href="/admin"><span className="brand-mark brand-mark-small">AF</span><span>Actions Friends</span></Link>
         <details className="mobile-sidebar-menu">
           <summary><span className="mobile-menu-icon" aria-hidden="true">☰</span> Menu</summary>
           <nav aria-label="Navegação principal">
-            <a className="nav-link" href="/admin">Visão geral</a>
-            <a className="nav-link" href="/admin/actions">Ações</a>
-            {admin.role === "owner" && <a className="nav-link" href="/admin/team">Equipe</a>}
+            <Link className="nav-link" href="/admin">Visão geral</Link>
+            <Link className="nav-link" href="/admin/actions">Ações</Link>
+            {admin.role === "owner" && <Link className="nav-link" href="/admin/team">Equipe</Link>}
           </nav>
         </details>
         <p className="sidebar-label">MENU PRINCIPAL</p>
-        <a className="nav-link" href="/admin">Visão geral</a>
-        <a className="nav-link nav-link-active" href="/admin/actions">Ações</a>
+        <Link className="nav-link" href="/admin">Visão geral</Link>
+        <Link className="nav-link nav-link-active" href="/admin/actions">Ações</Link>
         <div className="sidebar-bottom">
           <div className="profile-avatar">{admin.name.slice(0, 1).toUpperCase()}</div>
           <div className="profile-copy"><strong>{admin.name}</strong><span>{admin.role === "owner" ? "Owner" : "Administrador"}</span></div>
@@ -66,7 +67,7 @@ export default async function AdminSalesPage({ searchParams }: Props) {
       <section className="dashboard-content">
         <header className="dashboard-header">
           <div><p className="eyebrow">OPERAÇÃO DA AÇÃO</p><h1>Vendas</h1></div>
-          <a className="secondary-link-button" href="/admin/actions">Voltar para ações</a>
+          <Link className="secondary-link-button" href="/admin/actions">Voltar para ações</Link>
         </header>
         <SalesWorkspace
           action={action}
