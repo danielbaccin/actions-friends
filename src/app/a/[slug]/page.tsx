@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { actionNumbers, actionResults, participants } from "@/db/schema";
-import { asc } from "drizzle-orm";
 import { findPublicActionBySlug } from "@/modules/actions/actions.repository";
 import MarkdownContent from "@/components/markdown-content";
 
