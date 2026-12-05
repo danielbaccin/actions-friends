@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { and, count, eq, sql, sum } from "drizzle-orm";
 import { db } from "@/db/client";
 import { actionNumbers, actions, sales } from "@/db/schema";
@@ -21,6 +22,13 @@ const statusLabels = {
 export default async function AdminActionDetailPage({ params }: Props) {
   const admin = await getCurrentAdmin();
   if (!admin) redirect("/login");
+
+  const requestHeaders = await headers();
+  const forwardedHost = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = forwardedHost || requestHeaders.get("host");
+  const forwardedProtocol = requestHeaders.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const protocol = forwardedProtocol || (host?.startsWith("localhost") ? "http" : "https");
+  const publicOrigin = process.env.NEXT_PUBLIC_APP_URL || (host ? `${protocol}://${host}` : "");
 
   const { actionId } = await params;
   const [action] = await db.select().from(actions).where(eq(actions.id, actionId)).limit(1);
@@ -101,7 +109,7 @@ export default async function AdminActionDetailPage({ params }: Props) {
                   href={`https://wa.me/?text=${encodeURIComponent(
                     `Confira a ação "${action.name}" no Actions Friends: ${new URL(
                       `/a/${action.slug}`,
-                      process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+                      publicOrigin,
                     ).toString()}`,
                   )}`}
                   target="_blank"
