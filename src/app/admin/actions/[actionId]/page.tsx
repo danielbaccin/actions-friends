@@ -28,7 +28,7 @@ export default async function AdminActionDetailPage({ params }: Props) {
   const host = forwardedHost || requestHeaders.get("host");
   const forwardedProtocol = requestHeaders.get("x-forwarded-proto")?.split(",")[0]?.trim();
   const protocol = forwardedProtocol || (host?.startsWith("localhost") ? "http" : "https");
-  const publicOrigin = process.env.NEXT_PUBLIC_APP_URL || (host ? `${protocol}://${host}` : "");
+  const publicOrigin = host ? `${protocol}://${host}` : process.env.NEXT_PUBLIC_APP_URL || "";
 
   const { actionId } = await params;
   const [action] = await db.select().from(actions).where(eq(actions.id, actionId)).limit(1);
