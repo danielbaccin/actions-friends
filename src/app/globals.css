@@ -1347,3 +1347,35 @@ p { color: var(--muted); line-height: 1.6; }
   .public-number-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
   .public-number-cell { border-radius: 5px; font-size: 10px; }
 }
+
+.action-detail-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.action-detail-title-row h2 { min-width: 0; }
+.action-share-whatsapp {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #b8dfd2;
+  border-radius: 50%;
+  background: #eaf5f0;
+  color: #167d62;
+  transition: background .15s, transform .15s;
+}
+.action-share-whatsapp:hover {
+  transform: translateY(-1px);
+  background: #d9efe5;
+}
+.action-share-whatsapp svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+@media (max-width: 700px) {
+  .action-detail-title-row { align-items: flex-start; }
+  .action-share-whatsapp { width: 34px; height: 34px; }
+}
