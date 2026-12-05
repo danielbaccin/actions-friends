@@ -107,10 +107,7 @@ export default async function AdminActionDetailPage({ params }: Props) {
                 <a
                   className="action-share-whatsapp"
                   href={`https://wa.me/?text=${encodeURIComponent(
-                    `Confira a ação "${action.name}" no Actions Friends: ${new URL(
-                      `/a/${action.slug}`,
-                      publicOrigin,
-                    ).toString()}`,
+                    new URL(`/a/${action.slug}`, publicOrigin).toString(),
                   )}`}
                   target="_blank"
                   rel="noreferrer"
