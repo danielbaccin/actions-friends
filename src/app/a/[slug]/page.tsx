@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { actionResults, participants } from "@/db/schema";
+import { actionNumbers, actionResults, participants } from "@/db/schema";
+import { asc } from "drizzle-orm";
 import { findPublicActionBySlug } from "@/modules/actions/actions.repository";
 import MarkdownContent from "@/components/markdown-content";
 
@@ -38,7 +39,13 @@ async function getAction(slug: string) {
     .where(eq(actionResults.actionId, action.id))
     .limit(1);
 
-  return { ...action, result: result ?? null };
+  const numberStatuses = await db
+    .select({ number: actionNumbers.number, status: actionNumbers.status })
+    .from(actionNumbers)
+    .where(eq(actionNumbers.actionId, action.id))
+    .orderBy(asc(actionNumbers.number));
+
+  return { ...action, result: result ?? null, numberStatuses };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -113,6 +120,37 @@ export default async function PublicActionPage({ params }: PageProps) {
             <div className="public-number-stats">
               <span><strong>{action.numbers.available}</strong> disponíveis</span>
               <span><strong>{action.numbers.sold}</strong> vendidos</span>
+            </div>
+          </section>
+
+          <section className="public-number-grid-section" aria-labelledby="public-number-grid-title">
+            <div className="public-number-grid-heading">
+              <div>
+                <h2 id="public-number-grid-title">Cartela de números</h2>
+                <p>Confira quais números já foram utilizados e quais continuam disponíveis.</p>
+              </div>
+              <span>{action.numberStatuses.length} números</span>
+            </div>
+            <div className="public-number-grid-legend" aria-label="Legenda da cartela">
+              <span><i className="public-number-dot public-number-dot-available" /> Disponível</span>
+              <span><i className="public-number-dot public-number-dot-sold" /> Utilizado</span>
+              {action.numbers.blocked > 0 ? <span><i className="public-number-dot public-number-dot-blocked" /> Bloqueado</span> : null}
+            </div>
+            <div className="public-number-grid" aria-label="Cartela pública de números">
+              {action.numberStatuses.map(({ number, status }) => {
+                const statusLabel = status === "sold" ? "utilizado" : status === "blocked" ? "bloqueado" : "disponível";
+                const paddedNumber = String(number).padStart(2, "0");
+                return (
+                  <span
+                    className={"public-number-cell public-number-cell-" + status}
+                    key={number}
+                    aria-label={"Número " + paddedNumber + ": " + statusLabel}
+                    title={"Número " + paddedNumber + ": " + statusLabel}
+                  >
+                    {paddedNumber}
+                  </span>
+                );
+              })}
             </div>
           </section>
 
