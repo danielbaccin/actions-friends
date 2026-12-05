@@ -1315,3 +1315,35 @@ p { color: var(--muted); line-height: 1.6; }
   .action-detail-info { grid-template-columns: 1fr; gap: 14px; }
   .action-detail-counts { justify-content: flex-start; gap: 8px 18px; }
 }
+
+/* Public read-only number grid */
+.public-number-grid-section {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+}
+.public-number-grid-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.public-number-grid-heading h2 { margin: 0 0 5px; color: var(--foreground); font-size: 18px; letter-spacing: -.025em; }
+.public-number-grid-heading p { margin: 0; font-size: 12px; }
+.public-number-grid-heading > span { flex: 0 0 auto; color: var(--muted); font-size: 11px; font-weight: 700; }
+.public-number-grid-legend { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 17px 0 14px; }
+.public-number-grid-legend > span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+.public-number-dot { width: 10px; height: 10px; border-radius: 3px; }
+.public-number-dot-available { background: #168567; }
+.public-number-dot-sold { background: #d9dee3; }
+.public-number-dot-blocked { background: #e8c66a; }
+.public-number-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+.public-number-cell { display: grid; min-width: 0; aspect-ratio: 1; place-items: center; border: 1px solid transparent; border-radius: 6px; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; user-select: none; }
+.public-number-cell-available { border-color: #c5e5d8; background: #eaf5f0; color: #11634f; }
+.public-number-cell-sold { border-color: #e0e4e7; background: #e2e6e9; color: #64717a; text-decoration: line-through; }
+.public-number-cell-blocked { border-color: #f0dfaa; background: #fff5d9; color: #80621c; }
+@media (min-width: 900px) { .public-number-grid { grid-template-columns: repeat(15, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .public-number-grid-section { padding: 17px 14px; }
+  .public-number-grid-heading h2 { font-size: 16px; }
+  .public-number-grid-heading p { font-size: 11px; }
+  .public-number-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .public-number-cell { border-radius: 5px; font-size: 10px; }
+}
